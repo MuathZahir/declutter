@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Show settings · Hushcast</title>
+<style>
+  :root {
+    --plum-900: #4A2C44;
+    --plum-700: #6E4568;
+    --plum-600: #825B7C;
+    --plum-500: #9A7294;
+    --plum-300: #C7A2C0;
+    --plum-100: #E9DDE6;
+    --bg: #F1EEEA;
+    --card: #FFFFFF;
+    --ink: #2D2729;
+    --ink-2: #5E5558;
+    --muted: #71676B;
+    --line: #DDD5CE;
+    --field: #CFC5BE;
+    --ok: #3D7A5B;
+    --warn: #8F560A;
+    --danger: #A4402F;
+    --danger-bg: #F9EAE6;
+    --rail: 280px;   /* cover and section titles */
+    --gap: 44px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-width: 1280px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+  :focus-visible { outline: 3px solid rgba(154,114,148,.55); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    height: 60px; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; position: sticky; top: 0; z-index: 5;
+  }
+  .crumbs { color: var(--muted); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .crumbs b { color: var(--ink); font-weight: 600; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; font-size: 16px; color: var(--ink); }
+  .brand-mark { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(140deg, var(--plum-500), var(--plum-900)); position: relative; }
+  .brand-mark::after {
+    content: ""; position: absolute; left: 7px; top: 7px; width: 12px; height: 12px;
+    border-radius: 50%; border: 2.5px solid #fff; border-right-color: transparent; transform: rotate(-30deg);
+  }
+  .top-right { display: flex; align-items: center; gap: 12px; }
+  .save-state { font-size: 13px; color: var(--muted); margin-right: 6px; transition: color .2s; }
+  .save-state.dirty { color: var(--warn); font-weight: 600; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--plum-900); background: var(--plum-100); flex: none;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--plum-500);
+    background: transparent; color: var(--plum-700); font-weight: 600; font-size: 13px; white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: #fff; border-color: var(--plum-700); }
+  .btn:active, .link:active { transform: translateY(1px); }
+  .btn.primary { background: var(--plum-700); border-color: var(--plum-700); color: #fff; padding: 0 18px; }
+  .btn.primary:hover { background: var(--plum-900); }
+  .btn.warn { color: var(--warn); border-color: var(--warn); }
+  .btn.danger { color: var(--danger); border-color: var(--danger); }
+  .btn.danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .link {
+    border: 0; background: none; padding: 0; color: var(--plum-700); font-weight: 600; font-size: 13px;
+    text-decoration: underline; text-decoration-color: var(--plum-300); text-underline-offset: 3px;
+    transition: text-decoration-color .15s, color .15s; border-radius: 3px;
+  }
+  .link:hover { color: var(--plum-900); text-decoration-color: currentColor; }
+  .links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+
+  /* ---------- layout ---------- */
+  .layout { width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 200px 1fr; gap: 52px; padding: 40px 32px 56px; }
+  .side { position: sticky; top: 100px; align-self: start; }
+  .side nav a {
+    display: block; padding: 7px 12px; margin: 0 0 2px -12px; border-radius: 9px;
+    color: var(--ink-2); text-decoration: none; transition: background .15s, color .15s;
+  }
+  .side nav a:hover { background: rgba(255,255,255,.6); color: var(--ink); }
+  .side nav a.active { background: var(--card); color: var(--plum-700); font-weight: 600; }
+  .todo { margin-top: 36px; list-style: none; }
+  .todo-title { margin-top: 36px; font-size: 13px; font-weight: 600; }
+  .todo-title + .todo { margin-top: 10px; }
+  .todo li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 13px; line-height: 1.4; }
+  .todo input { margin: 1px 0 0; width: 16px; height: 16px; accent-color: var(--plum-600); flex: none; cursor: pointer; }
+  .todo a { color: var(--plum-700); text-decoration: underline; text-decoration-color: var(--plum-300); text-underline-offset: 3px; }
+  .todo a:hover { text-decoration-color: currentColor; }
+  .todo a.bad { color: var(--warn); font-weight: 600; text-decoration-color: currentColor; }
+  .todo li.done a { color: var(--muted); font-weight: 400; text-decoration: line-through; }
+
+  main { min-width: 0; }
+  section { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: 0 var(--gap); scroll-margin-top: 92px; }
+  section + section { margin-top: 60px; padding-top: 36px; border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+  h2 { font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -.015em; }
+  .rail > p { color: var(--ink-2); font-size: 13px; max-width: 230px; margin-top: 6px; }
+  .rail .figure { font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; color: var(--plum-700); margin-top: 18px; max-width: none; }
+  .rail .figure small { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .rail .link { margin-top: 14px; }
+  .small { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- fields ---------- */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+  .label, .field > label { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .label span, .field > label span { font-weight: 400; color: var(--muted); }
+  .field .small { margin-top: 6px; }
+  .input, .select, .textarea {
+    width: 100%; border: 1px solid var(--field); border-radius: 9px; background: #fff;
+    padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .input:hover, .select:hover, .textarea:hover { border-color: var(--plum-500); }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--plum-600); box-shadow: 0 0 0 3px rgba(154,114,148,.25); }
+  .input::placeholder { color: var(--muted); }
+  .textarea { display: block; resize: vertical; min-height: 92px; line-height: 1.55; }
+  .select {
+    appearance: none; padding-right: 30px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  .unit { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+  .unit .input { width: 92px; color: var(--ink); }
+
+  .seg { display: flex; background: #E3DCD6; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1; height: 34px; border: 0; background: transparent; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: background .15s, color .15s; }
+  .seg button:hover { color: var(--plum-900); }
+  .seg button.on { background: #fff; color: var(--plum-700); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+
+  .switch { display: flex; justify-content: space-between; gap: 16px; cursor: pointer; padding: 9px 0; position: relative; }
+  .switch b { display: block; font-weight: 500; }
+  .switch small { display: block; font-size: 12.5px; color: var(--muted); }
+  .switch input { opacity: 0; width: 38px; height: 22px; position: absolute; right: 0; margin: 0; cursor: pointer; }
+  .track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 999px; background: #B9AEA8; transition: background .18s; }
+  .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .18s; }
+  .switch:hover .track { background: #A3968F; }
+  .switch input:checked + .track { background: var(--plum-600); }
+  .switch:hover input:checked + .track { background: var(--plum-700); }
+  .switch input:checked + .track::after { transform: translateX(16px); }
+  .switch input:focus-visible + .track { box-shadow: 0 0 0 3px rgba(154,114,148,.45); }
+
+  /* ---------- folds ---------- */
+  details > summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
+    color: var(--plum-700); font-weight: 600; font-size: 13px; border-radius: 4px;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before {
+    content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0;
+    transform: rotate(-45deg); transition: transform .18s;
+  }
+  details[open] > summary::before { transform: rotate(45deg); }
+  details > summary:hover { color: var(--plum-900); text-decoration: underline; text-underline-offset: 3px; }
+  details[open] > :not(summary) { animation: drop .2s ease-out; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-5px); } }
+  .fold { margin-top: 20px; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin-top: 12px; font-size: 13px; }
+  .facts dt { color: var(--muted); }
+
+  /* ---------- details: the one thing ---------- */
+  .cover {
+    width: 280px; height: 280px; border-radius: 20px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 22%, rgba(255,255,255,.35) 0, transparent 38%),
+      linear-gradient(165deg, #C7A2C0 0%, #8A5A7F 48%, #4A2C44 100%);
+    box-shadow: 0 18px 40px rgba(74,44,68,.28);
+    color: #fff; padding: 25px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover .c-kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .9; font-weight: 600; }
+  .cover .c-title { font-size: 36px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+  .cover .c-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 78px; opacity: .3; }
+  .cover .c-host { font-size: 12.5px; position: relative; }
+  .cover-foot { margin-top: 20px; }
+  .cover-foot .small { margin: 8px 0 14px; }
+  .cover-foot details p { margin-top: 8px; font-size: 13px; color: var(--ink-2); max-width: 260px; }
+
+  .title-input {
+    display: block; width: 100%; border: 0; border-bottom: 2px solid var(--plum-300); border-radius: 0; background: transparent;
+    font-size: 72px; line-height: 1; font-weight: 800; letter-spacing: -.045em; color: var(--plum-900);
+    padding: 0 0 12px; resize: none; overflow: hidden; outline: none; transition: border-color .15s;
+  }
+  .title-input.long { font-size: 42px; line-height: 1.08; letter-spacing: -.03em; }
+  .title-input:hover { border-color: var(--plum-500); }
+  .title-input:focus { border-color: var(--plum-700); box-shadow: 0 2px 0 var(--plum-700); }
+  .about { margin: 14px 0 24px; }
+  .about p:first-child { font-size: 16px; }
+  .about p + p { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .explicit { grid-column: 1 / -1; }
+
+  /* ---------- web and RSS ---------- */
+  .url { display: grid; grid-template-columns: 140px 1fr; align-items: center; }
+  .url + .url { margin-top: 12px; }
+  .url > b { font-weight: 600; font-size: 13px; }
+  .url-box { display: flex; align-items: center; background: #fff; border: 1px solid var(--field); border-radius: 9px; height: 42px; padding-left: 14px; min-width: 0; }
+  .url-box code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .copy-btn { align-self: stretch; width: 68px; padding: 0; flex: none; border: 0; border-left: 1px solid var(--line); border-radius: 0 8px 8px 0; background: none; font-size: 13px; font-weight: 600; color: var(--plum-700); transition: background .15s; }
+  .copy-btn:hover { background: #F8F3F7; }
+  .copy-btn.done { color: var(--ok); }
+  .url .small { grid-column: 2; margin-top: 6px; }
+  .url .link { font-size: 12.5px; }
+
+  /* ---------- distribution ---------- */
+  .dir { display: grid; grid-template-columns: 140px 1fr auto; align-items: center; min-height: 52px; }
+  .dir > b { font-weight: 600; font-size: 13px; }
+  .bar { display: flex; align-items: center; gap: 12px; }
+  .bar i { display: block; height: 32px; border-radius: 0 6px 6px 0; background: var(--plum-600); width: calc((100% - 130px) * var(--v)); transform-origin: left; animation: grow .5s ease-out; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .bar strong { font-size: 16px; font-weight: 700; }
+  .bar span { font-size: 13px; color: var(--ink-2); }
+  .problem { display: grid; grid-template-columns: 140px 1fr auto; padding: 14px 0 0; align-items: start; }
+  .problem > b { font-size: 13px; font-weight: 600; }
+  .problem strong { display: block; color: var(--warn); font-weight: 700; }
+  .problem p { font-size: 13px; margin-top: 4px; padding-right: 28px; }
+  .dir-foot { margin-top: 28px; display: grid; gap: 14px; justify-items: start; }
+  .dir-table { border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .dir-table td { padding: 4px 32px 4px 0; }
+  .dir-table td + td { color: var(--ink-2); }
+
+  /* ---------- switches in two columns ---------- */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .under { margin-left: 14px; padding-left: 16px; border-left: 2px solid var(--plum-100); transition: opacity .2s; }
+  .under.off { opacity: .5; }
+  .floor { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .floor .unit { gap: 7px; }
+  .floor .input { width: 76px; text-align: right; }
+
+  /* ---------- tables ---------- */
+  .member { display: grid; grid-template-columns: 1fr 124px 122px 32px; gap: 18px; align-items: center; padding: 9px 0; }
+  .member:first-child { padding-top: 0; }
+  .person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .person b { display: block; font-weight: 600; line-height: 1.35; }
+  .person small, .seen { font-size: 12.5px; color: var(--muted); }
+  .role-select { height: 34px; font-size: 13px; padding-top: 0; padding-bottom: 0; }
+  .pending { color: var(--warn); font-weight: 600; }
+  .pending span { display: block; }
+  .more { width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--plum-700); font-size: 20px; line-height: 1; transition: background .15s; }
+  .more:hover { background: #fff; }
+  .invite { display: grid; grid-template-columns: 1fr 124px auto; gap: 10px; margin-top: 20px; }
+  .invite .btn { height: 41px; }
+
+  .notif { width: 100%; border-collapse: collapse; }
+  .notif th { text-align: left; font-weight: 600; font-size: 13px; padding: 0 0 8px; }
+  .notif td { padding: 9px 0; border-top: 1px solid var(--line); height: 58px; }
+  .notif td small { display: block; font-size: 12.5px; color: var(--muted); }
+  .notif th + th, .notif td + td { width: 92px; text-align: center; }
+  .notif input { width: 18px; height: 18px; accent-color: var(--plum-600); cursor: pointer; vertical-align: middle; margin: 0; }
+  .notif .fixed { font-size: 13px; color: var(--ink-2); }
+  .is-off { color: var(--muted); }
+  .digest { display: grid; grid-template-columns: 140px 1fr; align-items: center; margin-top: 18px; }
+  .digest > b { font-size: 13px; font-weight: 600; }
+
+  /* ---------- plan ---------- */
+  .usage { display: grid; gap: 16px; }
+  .usage dt { font-size: 13px; color: var(--ink-2); }
+  .usage dd b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .usage dd small { display: block; font-size: 12.5px; color: var(--muted); }
+  .receipt div { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: var(--ink-2); }
+  .receipt .total { border-top: 2px solid var(--ink); margin-top: 8px; padding-top: 10px; color: var(--ink); font-weight: 700; align-items: baseline; }
+  .receipt .total span:last-child { font-size: 20px; letter-spacing: -.02em; }
+  .pay { margin-top: 18px; display: grid; gap: 12px; justify-items: start; }
+
+  /* ---------- danger ---------- */
+  #danger h2 { color: var(--danger); }
+  .danger-row + .danger-row { margin-top: 32px; }
+  .danger-row p { margin: 0 0 14px; max-width: 580px; }
+  .act { display: flex; gap: 10px; }
+  .act .select { width: 220px; }
+  .confirm { display: none; gap: 10px; margin-top: 12px; }
+  .confirm.open { display: flex; animation: drop .2s ease-out; }
+  .confirm .input { flex: 1; }
+  .confirm .btn { height: 41px; }
+
+  .footer { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .footer .link { font-size: 12.5px; }
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px;
+    font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="crumbs">
+    <div class="brand"><span class="brand-mark"></span>Hushcast</div>
+    <span>/</span><span>Shows</span><span>/</span><b>Low Tide Ledger</b><span>/</span><span>Settings</span>
+  </div>
+  <div class="top-right">
+    <span class="save-state" id="saveState" role="status">Last saved 9:14 AM</span>
+    <button class="btn" onclick="toast('Preview opened in a new tab')">Preview</button>
+    <button class="btn primary" onclick="saveAll()">Save changes</button>
+    <span class="avatar">NA</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="side">
+    <nav aria-label="Show settings">
+      <a href="#identity" class="active">Details</a>
+      <a href="#feeds">Web &amp; RSS</a>
+      <a href="#distribution">Distribution</a>
+      <a href="#episodes">Episode defaults</a>
+      <a href="#monetisation">Ads &amp; monetisation</a>
+      <a href="#team">Team</a>
+      <a href="#notifications">Notifications</a>
+      <a href="#plan">Plan &amp; usage</a>
+      <a href="#danger">Danger zone</a>
+    </nav>
+
+    <div class="todo-title" id="missing">Still missing</div>
+    <ul class="todo" aria-labelledby="missing">
+      <li><input type="checkbox" aria-label="Done: re-sync Wrenfield Radio"><a class="bad" href="#distribution">Re-sync Wrenfield Radio</a></li>
+      <li><input type="checkbox" aria-label="Done: Pilar Sørensen accepts the invite"><a href="#team">Pilar Sørensen’s invite</a></li>
+      <li><input type="checkbox" aria-label="Done: connect the custom domain"><a href="#feeds">Custom domain (optional)</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <h1 class="sr">Show settings</h1>
+
+    <!-- ============ DETAILS ============ -->
+    <section id="identity" aria-label="Details">
+      <div>
+        <div class="cover">
+          <div class="c-kicker">A Hushcast show</div>
+          <div class="c-title">Low<br>Tide<br>Ledger</div>
+          <svg class="c-wave" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 30 C 25 10, 50 10, 75 30 S 125 50, 150 30 S 185 12, 200 24 L200 56 L0 56 Z" fill="#fff"/>
+          </svg>
+          <div class="c-host">Hosted by Mira Halden &amp; Tobiah Ferrow</div>
+        </div>
+        <div class="cover-foot">
+          <div class="links">
+            <button class="link" onclick="toast('Upload dialog opened')">Replace cover</button>
+            <button class="link" onclick="toast('Cover removed')">Remove</button>
+          </div>
+          <p class="small">3000 × 3000 px · JPG, 412 KB</p>
+          <details>
+            <summary>Cover tips</summary>
+            <p>Use a square image with the title in the middle. Apps show it small and round the corners, so keep text large and away from the edges.</p>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="title">Show title <span class="num" id="titleCount">15 / 80</span></label>
+        <textarea class="title-input" id="title" rows="1" maxlength="80" spellcheck="false">Low Tide Ledger</textarea>
+        <div class="about">
+          <p>Stories from the slow corners of the coast, told once a week.</p>
+          <p>Published · Weekly · 84 episodes</p>
+        </div>
+
+        <div class="fields">
+          <div class="field" style="grid-column:1/-1">
+            <label for="desc">Description <span class="num" id="descCount"></span></label>
+            <textarea class="textarea" id="desc" maxlength="1200">Each Thursday, Mira Halden and Tobiah Ferrow take one object, one archive or one forgotten trade from the coastline and follow it inland. Recorded in a converted boathouse, edited slowly, and mostly without a script.</textarea>
+          </div>
+          <div class="field">
+            <label for="cat">Primary category</label>
+            <select class="select" id="cat">
+              <option selected>Society &amp; Culture</option>
+              <option>Arts &amp; Design</option>
+              <option>History</option>
+              <option>Documentary</option>
+              <option>Nature &amp; Environment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sec">Secondary category <span>Optional</span></label>
+            <select class="select" id="sec">
+              <option>None</option>
+              <option selected>Nature &amp; Environment</option>
+              <option>Books</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lang">Language</label>
+            <select class="select" id="lang">
+              <option selected>English (US)</option>
+              <option>English (UK)</option>
+              <option>Portuguese (BR)</option>
+              <option>Spanish (ES)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="label">Show type</div>
+            <div class="seg" role="group" aria-label="Show type">
+              <button class="on" type="button" onclick="pick(this)">Episodic</button>
+              <button type="button" onclick="pick(this)">Serial</button>
+            </div>
+          </div>
+          <label class="switch explicit">
+            <span><b>Explicit content</b><small>Marks every episode as explicit unless an episode overrides it</small></span>
+            <input type="checkbox"><span class="track"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WEB AND RSS ============ -->
+    <section id="feeds">
+      <div class="rail"><h2>Web &amp; RSS</h2></div>
+      <div>
+        <div class="url">
+          <b>Show page</b>
+          <div class="url-box"><code>https://lowtide.hushcast.example/</code><button class="copy-btn" aria-label="Copy show page link" data-copy="https://lowtide.hushcast.example/">Copy</button></div>
+        </div>
+        <div class="url">
+          <b>RSS feed</b>
+          <div class="url-box"><code>https://feeds.hushcast.example/s/7qk2-lowtide/rss.xml</code><button class="copy-btn" aria-label="Copy RSS feed link" data-copy="https://feeds.hushcast.example/s/7qk2-lowtide/rss.xml">Copy</button></div>
+        </div>
+        <div class="url">
+          <b>Custom domain</b>
+          <div class="url-box"><code>listen.lowtideledger.example</code><button class="copy-btn" aria-label="Copy custom domain" data-copy="listen.lowtideledger.example">Copy</button></div>
+          <p class="small">Not connected. Needs a CNAME record to the show page.<button class="link" onclick="toast('DNS instructions copied')">Setup guide</button></p>
+        </div>
+        <details class="fold">
+          <summary>Feed health: last fetch, size, validation</summary>
+          <dl class="facts">
+            <dt>Last fetched</dt><dd>4 min ago</dd>
+            <dt>Validation</dt><dd>Passed, Podcast 2.0 compatible</dd>
+            <dt>HTTPS certificate</dt><dd>Valid</dd>
+            <dt>Items in feed</dt><dd>84</dd>
+            <dt>Feed size</dt><dd>186 KB</dd>
+            <dt>Feed cache</dt><dd>15 min</dd>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ DISTRIBUTION ============ -->
+    <section id="distribution">
+      <div class="rail">
+        <h2>Distribution</h2>
+        <p class="figure num">14,735</p>
+        <p>listeners this month, from 3 of 4 directories</p>
+        <button class="link" onclick="toast('Directory list refreshed')">Refresh status</button>
+      </div>
+      <div>
+        <div class="dir"><b>Driftmere Pods</b><div class="bar num"><i style="--v:1"></i><strong>9,412</strong><span>+6%</span></div><button class="link" aria-label="Manage Driftmere Pods" onclick="toast('Driftmere Pods opened')">Manage</button></div>
+        <div class="dir"><b>Galemark Listen</b><div class="bar num"><i style="--v:.4342"></i><strong>4,087</strong><span>+2%</span></div><button class="link" aria-label="Manage Galemark Listen" onclick="toast('Galemark Listen opened')">Manage</button></div>
+        <div class="dir"><b>Corvane Listen</b><div class="bar num"><i style="--v:.1313"></i><strong>1,236</strong><span>+11%</span></div><button class="link" aria-label="Manage Corvane Listen" onclick="toast('Corvane Listen opened')">Manage</button></div>
+        <div class="problem">
+          <b>Wrenfield Radio</b>
+          <div>
+            <strong>Paused: it rejected the feed over the cover art</strong>
+            <p>It needs 1,400 × 1,400 px but still holds an old 1,200 px copy. Re-sync to send your current 3000 × 3000 px cover, or <a class="link" href="#identity">upload a fresh one</a>.</p>
+            <p class="small">Last sync failed 2 h ago. Listeners here are not counted in the total.</p>
+          </div>
+          <button class="btn warn" onclick="toast('Re-sync queued for Wrenfield Radio')">Re-sync</button>
+        </div>
+        <div class="dir-foot">
+          <div class="links"><button class="link" onclick="toast('Directory submission opened')">Submit to another directory</button><span class="small">Changes can take up to 24 hours to appear.</span></div>
+          <details>
+            <summary>Directory websites and start dates</summary>
+            <table class="dir-table">
+              <tr><td>Driftmere Pods</td><td>driftmerepods.example</td><td>Live since 12 Mar 2025</td></tr>
+              <tr><td>Galemark Listen</td><td>galemarklisten.example</td><td>Live since 2 Jun 2025</td></tr>
+              <tr><td>Corvane Listen</td><td>corvanelisten.example</td><td>Live since 19 Aug 2025</td></tr>
+              <tr><td>Wrenfield Radio</td><td>wrenfieldradio.example</td><td>Paused</td></tr>
+            </table>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EPISODE DEFAULTS ============ -->
+    <section id="episodes">
+      <div class="rail">
+        <h2>Episode defaults</h2>
+        <p>For new episodes. Each episode can override them.</p>
+      </div>
+      <div>
+        <div class="fields" style="margin-bottom:22px">
+          <div class="field">
+            <label for="time">Publish time</label>
+            <div class="unit"><input class="input" id="time" value="06:00"> Thursdays</div>
+            <p class="small">In the listener’s time zone</p>
+          </div>
+          <div class="field">
+            <label for="len">Target length</label>
+            <div class="unit"><input class="input" id="len" value="42"> min</div>
+            <p class="small">Longer episodes are flagged in the editor</p>
+          </div>
+          <div class="field">
+            <div class="label">Visibility</div>
+            <div class="seg" role="group" aria-label="Visibility"><button class="on" type="button" onclick="pick(this)">Public</button><button type="button" onclick="pick(this)">Unlisted</button></div>
+            <p class="small">Unlisted stays off directories until published</p>
+          </div>
+          <div class="field">
+            <label for="lic">Licence</label>
+            <select class="select" id="lic"><option selected>All rights reserved</option><option>CC BY-NC 4.0</option><option>CC BY-SA 4.0</option></select>
+            <p class="small">Shown on each episode page</p>
+          </div>
+        </div>
+        <div class="pair" style="column-gap:24px">
+          <label class="switch"><span><b>Auto-number episodes</b><small>Next: episode 85, season 3</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <label class="switch"><span><b>Automatic transcripts</b><small>Ready within 1 hour, editable</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <label class="switch"><span><b>Chapter markers</b><small>From silence and topic shifts</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <label class="switch"><span><b>Default episode artwork</b><small>Show cover when empty</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <label class="switch"><span><b>Listener comments</b><small>Timestamped and moderated</small></span><input type="checkbox"><span class="track"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MONETISATION ============ -->
+    <section id="monetisation">
+      <div class="rail">
+        <h2>Ads &amp; monetisation</h2>
+        <p class="figure num">$1,140</p>
+        <p>earned in the last 30 days, from ads and supporters</p>
+      </div>
+      <div class="pair">
+        <div>
+          <h3>Ads</h3>
+          <label class="switch"><span><b>Dynamic ad insertion</b><small>At detected breaks, chosen per listener and region</small></span><input type="checkbox" checked id="dai"><span class="track"></span></label>
+          <div class="under" id="slots">
+            <label class="switch"><span><b>Pre-roll</b><small>Up to 1 per episode, 30 s</small></span><input type="checkbox"><span class="track"></span></label>
+            <label class="switch"><span><b>Mid-roll</b><small>At 18 and 36 min, 60 s each</small></span><input type="checkbox" checked><span class="track"></span></label>
+            <label class="switch"><span><b>Ads in the first 5 minutes</b></span><input type="checkbox"><span class="track"></span></label>
+          </div>
+          <label class="switch"><span><b>Host-read sponsorships</b><small>Written in-house</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <div class="floor">
+            <label for="floor">Ad rate floor<br><span class="small">Lowest marketplace bid</span></label>
+            <div class="unit">$<input class="input" id="floor" value="18.00">CPM</div>
+          </div>
+        </div>
+        <div>
+          <h3>Supporters</h3>
+          <label class="switch"><span><b>Listener support</b><small>“Support the Ledger” button on the show page. 3 tiers, from $3 per month</small></span><input type="checkbox" checked><span class="track"></span></label>
+          <label class="switch"><span><b>Ad-free premium feed</b><small>Private RSS, $4 per month each. 214 subscribers</small></span><input type="checkbox" checked><span class="track"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section id="team">
+      <div class="rail">
+        <h2>Team</h2>
+        <p class="figure num">5 <small>of 10 seats</small></p>
+        <p>including 1 pending invite</p>
+      </div>
+      <div>
+        <div>
+          <div class="member">
+            <div class="person"><span class="avatar">MH</span><div><b>Mira Halden</b><small>mira@lowtideledger.example</small></div></div>
+            <select class="select role-select" aria-label="Role for Mira Halden"><option selected>Owner</option><option>Admin</option><option>Editor</option><option>Producer</option><option>Finance</option></select>
+            <div class="seen">Seen now</div><div></div>
+          </div>
+          <div class="member">
+            <div class="person"><span class="avatar">TF</span><div><b>Tobiah Ferrow</b><small>tobiah@lowtideledger.example</small></div></div>
+            <select class="select role-select" aria-label="Role for Tobiah Ferrow"><option>Owner</option><option selected>Admin</option><option>Editor</option><option>Producer</option><option>Finance</option></select>
+            <div class="seen">Seen 2 hours ago</div>
+            <button class="more" aria-label="More options for Tobiah Ferrow" onclick="toast('Options for Tobiah Ferrow opened')">⋯</button>
+          </div>
+          <div class="member">
+            <div class="person"><span class="avatar">IO</span><div><b>Ines Okafor-Lind</b><small>ines@harborlane.example</small></div></div>
+            <select class="select role-select" aria-label="Role for Ines Okafor-Lind"><option>Owner</option><option>Admin</option><option selected>Editor</option><option>Producer</option><option>Finance</option></select>
+            <div class="seen">Seen yesterday</div>
+            <button class="more" aria-label="More options for Ines Okafor-Lind" onclick="toast('Options for Ines Okafor-Lind opened')">⋯</button>
+          </div>
+          <div class="member">
+            <div class="person"><span class="avatar">DR</span><div><b>Dário Reyes-Mol</b><small>dario@lowtideledger.example</small></div></div>
+            <select class="select role-select" aria-label="Role for Dário Reyes-Mol"><option>Owner</option><option>Admin</option><option>Editor</option><option selected>Producer</option><option>Finance</option></select>
+            <div class="seen">Seen 3 days ago</div>
+            <button class="more" aria-label="More options for Dário Reyes-Mol" onclick="toast('Options for Dário Reyes-Mol opened')">⋯</button>
+          </div>
+          <div class="member">
+            <div class="person"><span class="avatar">PS</span><div><b>Pilar Sørensen</b><small>pilar.books@fernbank.example</small></div></div>
+            <select class="select role-select" aria-label="Role for Pilar Sørensen"><option>Owner</option><option>Admin</option><option>Editor</option><option>Producer</option><option selected>Finance</option></select>
+            <div class="seen"><span class="pending">Invite pending</span><br>Sent 4 days ago<br><button class="link" style="font-size:12.5px" aria-label="Resend invite to Pilar Sørensen" onclick="toast('Invite sent again to Pilar Sørensen')">Resend</button></div>
+            <button class="more" aria-label="More options for Pilar Sørensen" onclick="toast('Options for Pilar Sørensen opened')">⋯</button>
+          </div>
+        </div>
+        <div class="invite" data-nosave>
+          <input class="input" type="email" placeholder="Invite by email address" aria-label="Invite by email">
+          <select class="select" aria-label="Invite role"><option>Editor</option><option>Admin</option><option>Producer</option><option>Finance</option></select>
+          <button class="btn" onclick="toast('Invitation sent')">Send invite</button>
+        </div>
+        <details class="fold">
+          <summary>What each role can change</summary>
+          <dl class="facts">
+            <dt>Owner</dt><dd>Full control, billing and transfer</dd>
+            <dt>Admin</dt><dd>Settings, team and distribution</dd>
+            <dt>Editor</dt><dd>Episodes, transcripts and chapters</dd>
+            <dt>Producer</dt><dd>Scheduling only</dd>
+            <dt>Finance</dt><dd>Invoices and payouts only</dd>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ NOTIFICATIONS ============ -->
+    <section id="notifications">
+      <div class="rail">
+        <h2>Notifications</h2>
+        <p>Sent to<br>nadia@studio-mossgate.example</p>
+        <button class="link" onclick="toast('Address change opened')">Change address</button>
+      </div>
+      <div>
+        <table class="notif">
+          <tr><th><span class="sr">Event</span></th><th>Email</th><th>Digest</th></tr>
+          <tr><td>Episode published</td><td><input type="checkbox" checked aria-label="Episode published, email"></td><td><input type="checkbox" aria-label="Episode published, digest"></td></tr>
+          <tr><td>New listener comment<small>Waiting for moderation</small></td><td><input type="checkbox" checked aria-label="New comment, email"></td><td><input type="checkbox" checked aria-label="New comment, digest"></td></tr>
+          <tr><td>Monthly listener report<small>Downloads, top episodes, region split</small></td><td><input type="checkbox" aria-label="Monthly report, email"></td><td><input type="checkbox" checked aria-label="Monthly report, digest"></td></tr>
+          <tr><td>Directory issue<small>Rejected feeds, failed syncs, takedowns</small></td><td class="fixed">Required</td><td></td></tr>
+          <tr><td>Billing and usage limits<small>Invoices, payment failures, plan limits</small></td><td class="fixed">Required</td><td></td></tr>
+        </table>
+        <div class="digest">
+          <b>Digest sent</b>
+          <div class="seg" role="group" aria-label="Digest frequency">
+            <button type="button" onclick="pick(this)">Daily</button>
+            <button type="button" class="on" onclick="pick(this)">Weekly, Mondays 08:00</button>
+            <button type="button" onclick="pick(this)">Monthly</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PLAN ============ -->
+    <section id="plan">
+      <div class="rail">
+        <h2>Plan &amp; usage</h2>
+        <p class="figure num">$39 <small>per month</small></p>
+        <p>Studio, billed monthly. Includes the premium feed and priority directory sync.</p>
+        <button class="btn" style="margin-top:16px" onclick="toast('Opening plan options')">Change plan</button>
+      </div>
+      <div class="pair">
+        <dl class="usage num">
+          <div><dt>Storage</dt><dd><b>38.2</b> of 50 GB<small>Original masters count toward storage</small></dd></div>
+          <div><dt>Downloads this month</dt><dd><b>212,430</b> of 500,000<small>On pace for 390k. Resets 1 Jan 2027</small></dd></div>
+          <div><dt>Premium subscribers</dt><dd><b>214</b> of 500</dd></div>
+        </dl>
+        <div>
+          <div class="receipt num">
+            <div><span>Studio, monthly</span><span>$39.00</span></div>
+            <div><span>Extra storage (0)</span><span>$0.00</span></div>
+            <div><span>Tax (VAT 20%)</span><span>$7.80</span></div>
+            <div class="total"><span>Renews 1 Feb 2027</span><span>$46.80</span></div>
+          </div>
+          <div class="pay">
+            <span>Card ending 4417 &nbsp;<button class="link" aria-label="Update payment method" onclick="toast('Payment method update started')">Update</button></span>
+            <button class="link" onclick="toast('Invoices downloaded')">Billing history</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DANGER ============ -->
+    <section id="danger" data-nosave>
+      <div class="rail">
+        <h2>Danger zone</h2>
+        <p>Irreversible, and affects everyone on the team.</p>
+      </div>
+      <div>
+        <div class="danger-row">
+          <h3>Transfer show ownership</h3>
+          <p>Gives the show, its subscribers and its feed history to another member. You become an Admin. Billing moves with the show.</p>
+          <div class="act">
+            <select class="select" id="transferSelect" aria-label="New owner">
+              <option selected>Choose a member…</option>
+              <option>Tobiah Ferrow</option>
+              <option>Ines Okafor-Lind</option>
+            </select>
+            <button class="btn danger" style="height:41px" disabled id="transferBtn" onclick="toast('Transfer request sent')">Transfer</button>
+          </div>
+        </div>
+        <div class="danger-row">
+          <h3>Delete show</h3>
+          <p>Removes the show page, feeds and episode audio, and cancels all directory listings. Listeners will see a 404 within an hour. Feed history is kept for 30 days.</p>
+          <button class="btn danger" id="openDelete" aria-expanded="false" aria-controls="deleteBox" onclick="toggleDelete()">Delete show…</button>
+          <div class="confirm" id="deleteBox">
+            <input class="input" id="deleteInput" placeholder="Type Low Tide Ledger to confirm" aria-label="Type the show name to confirm">
+            <button class="btn danger" id="deleteBtn" disabled onclick="toast('Deletion scheduled in 30 days')">Delete permanently</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span>Show ID 7qk2-lowtide</span>
+      <button class="link" onclick="toast('Support opened')">Contact support</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var done = function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+
+  // Segmented controls
+  function paintSeg(seg) {
+    seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('on')); });
+  }
+  function pick(el) {
+    el.parentElement.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+    el.classList.add('on');
+    paintSeg(el.parentElement);
+    markDirty();
+  }
+  document.querySelectorAll('.seg').forEach(paintSeg);
+
+  // Save and unsaved-change state
+  var saveState = document.getElementById('saveState');
+  function markDirty(e) {
+    if (e && e.target.closest('[data-nosave]')) return;
+    saveState.textContent = 'Unsaved changes';
+    saveState.classList.add('dirty');
+  }
+  function saveAll() {
+    saveState.textContent = 'All changes saved';
+    saveState.classList.remove('dirty');
+    toast('Show saved');
+  }
+  document.querySelector('main').addEventListener('input', markDirty);
+  document.querySelector('main').addEventListener('change', markDirty);
+
+  // Still missing
+  document.querySelectorAll('.todo input').forEach(function (box) {
+    box.addEventListener('change', function () { box.parentNode.classList.toggle('done', box.checked); });
+  });
+
+  // Ad slots depend on dynamic insertion
+  var dai = document.getElementById('dai');
+  dai.addEventListener('change', function () { document.getElementById('slots').classList.toggle('off', !dai.checked); });
+
+  // Toast
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+
+  // Title: one line of text that wraps and grows; description counter
+  var title = document.getElementById('title');
+  function fitTitle() {
+    if (/\n/.test(title.value)) title.value = title.value.replace(/\s*\n\s*/g, ' ');
+    title.classList.toggle('long', title.value.length > 30);
+    title.style.height = 'auto';
+    title.style.height = title.scrollHeight + 2 + 'px';
+    document.getElementById('titleCount').textContent = title.value.length + ' / 80';
+  }
+  title.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+  title.addEventListener('input', fitTitle);
+  fitTitle();
+  if (document.fonts) document.fonts.ready.then(fitTitle);
+  var desc = document.getElementById('desc');
+  function countDesc() { document.getElementById('descCount').textContent = desc.value.length.toLocaleString('en-US') + ' / 1,200'; }
+  desc.addEventListener('input', countDesc);
+  countDesc();
+
+  // Transfer: enable only when a new owner is chosen
+  var transferSelect = document.getElementById('transferSelect');
+  transferSelect.addEventListener('change', function () {
+    document.getElementById('transferBtn').disabled = transferSelect.selectedIndex === 0;
+  });
+
+  // Delete: reveal confirm box, enable only when the exact show name is typed
+  function toggleDelete() {
+    var open = document.getElementById('deleteBox').classList.toggle('open');
+    document.getElementById('openDelete').setAttribute('aria-expanded', open);
+    if (open) document.getElementById('deleteInput').focus();
+  }
+  document.getElementById('deleteInput').addEventListener('input', function (e) {
+    document.getElementById('deleteBtn').disabled = e.target.value.trim() !== 'Low Tide Ledger';
+  });
+
+  // Side nav highlight on scroll
+  var links = document.querySelectorAll('.side nav a');
+  var sections = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY + 140, current = 0;
+    sections.forEach(function (s, i) { if (s.offsetTop <= y) current = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = links.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }, { passive: true });
+</script>
+</body>
+</html>

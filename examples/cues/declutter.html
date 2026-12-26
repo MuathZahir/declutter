@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cueline: The Salt Orchard, live</title>
+<style>
+:root{
+  --bg:#0a0f0c; --lift:#141c17; --line:#243029;
+  --hi:#e9f0eb; --mid:#a9b6ad; --low:#7d8b82;
+  --go:#35c877; --go-hi:#4bdc8b; --go-ink:#04170c;
+  --warn:#ffb347;
+  --sans:"Avenir Next","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style",Palatino,Georgia,"Liberation Serif",serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color-scheme:dark}
+body{font:15px/1.4 var(--sans);color:var(--mid);max-width:1280px;margin:0 auto;padding:0 40px 16px;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+ul,ol{list-style:none;padding:0}
+h2{font-size:15px;font-weight:600;color:var(--hi)}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* top */
+header{display:flex;align-items:center;height:56px;gap:36px}
+.logo{font-size:18px;font-weight:700;color:var(--hi);letter-spacing:-.02em}
+nav{display:flex;gap:26px}
+nav a{color:var(--mid);text-decoration:none;line-height:56px;box-shadow:inset 0 0 0 transparent;transition:color .15s,box-shadow .15s}
+nav a:hover{color:var(--hi);box-shadow:inset 0 -2px var(--line)}
+nav a[aria-current]{color:var(--hi);box-shadow:inset 0 -2px var(--hi)}
+.show{margin-left:auto}
+
+/* time */
+.time{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;padding:12px 0 20px}
+.clock b{display:block;font-size:38px;line-height:1;font-weight:600;color:var(--hi);letter-spacing:-.02em}
+.clock span{font-size:14px}
+.clock:last-child{text-align:right}
+.time svg{display:block;width:100%;height:64px;overflow:visible}
+.time svg text{font:12px var(--sans);fill:var(--low)}
+.time svg text.now{fill:var(--hi)}
+
+/* stage */
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:56px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 330px 48px;column-gap:16px;align-items:baseline;height:32px;line-height:32px}
+.row>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{text-align:right}
+.row q,.row i{font-family:var(--serif);font-style:normal;font-size:16px}
+#before{color:var(--low)}
+#after .n,#after .what{color:var(--hi)}
+#after .n{font-weight:600}
+#after .warn .n{color:var(--warn)}
+
+#next{padding:20px 0 26px;height:300px} /* fixed: GO must never move */
+#before{min-height:64px}
+#after{min-height:96px}
+.name{font-size:148px;line-height:.92;letter-spacing:-.055em;font-weight:300;color:var(--mid);margin-left:-8px;white-space:nowrap}
+.name b{font-weight:700;color:var(--hi)}
+.do{font-size:28px;line-height:1.25;font-weight:600;color:var(--hi);margin-top:12px;letter-spacing:-.01em}
+.script{font-family:var(--serif);margin-top:18px;display:grid;grid-template-columns:92px 1fr;column-gap:16px;row-gap:2px;align-items:baseline;font-size:18px;color:var(--low)}
+.script .who{font:14px var(--sans)}
+.script .hang{font-size:23px;line-height:1.3;color:var(--hi)}
+.script mark{background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--go);text-decoration-thickness:3px;text-underline-offset:5px}
+
+/* controls */
+.ghost{border:1px solid #3b4a41;border-radius:10px;color:var(--hi);transition:background .15s,border-color .15s,transform .08s}
+.ghost:hover{background:var(--lift);border-color:var(--low)}
+.ghost:active{transform:translateY(1px)}
+.ghost:disabled{opacity:.4;cursor:default}
+#back,#hold{width:100%;height:48px;font-weight:600}
+#back{margin-top:8px}
+#go{align-self:stretch;margin:16px 0;border-radius:14px;background:var(--go);color:var(--go-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .15s,transform .08s,color .15s,box-shadow .15s}
+#go strong{font-size:138px;line-height:.95;letter-spacing:-.05em;font-weight:800}
+#go span{font-size:15px;font-weight:600}
+#go:hover{background:var(--go-hi)}
+#go:active,#go.hit{transform:scale(.98);background:#28a862}
+#go[aria-disabled=true]{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--low);cursor:not-allowed;transform:none}
+#go[aria-disabled=true] span{color:var(--warn);font-size:18px}
+#hold.on{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+#hold.on:hover{background:var(--go-hi)}
+
+/* departments */
+#depts{margin-top:24px}
+#depts li{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:36px;color:var(--mid)}
+#depts li p{grid-column:1/-1;color:var(--hi);font-size:14px;padding-bottom:8px}
+#depts .bad>span{color:var(--warn);font-weight:600}
+.state{text-decoration:underline;text-decoration-color:#46574c;text-underline-offset:4px;line-height:32px}
+.state:hover{color:var(--hi);text-decoration-color:currentColor}
+.small{height:32px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600}
+
+/* below */
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:26px}
+.heads{display:flex;gap:22px;height:32px;align-items:center}
+#calls li{display:grid;grid-template-columns:48px 1fr auto;column-gap:14px;align-items:center;min-height:50px;line-height:1.3}
+#calls .in{color:var(--mid)}
+#calls .who{color:var(--hi)}
+#calls small{font-size:14px;color:var(--mid);display:block}
+#calls .due .in{color:var(--warn);font-weight:600}
+#calls .done .who{color:var(--low);text-decoration:line-through}
+#calls .done *{color:var(--low)}
+.tab{font-weight:600;color:var(--mid);line-height:30px;box-shadow:inset 0 -1px #46574c;transition:color .15s,box-shadow .15s}
+.tab:hover{color:var(--hi)}
+.tab[aria-selected=true]{color:var(--hi);box-shadow:inset 0 -2px var(--hi)}
+#notes li{padding:7px 0;line-height:1.4;color:var(--mid)}
+#notes b{color:var(--hi);font-weight:600}
+#log{height:166px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#46574c transparent;margin-top:6px}
+#log li{display:grid;grid-template-columns:44px 72px 1fr;gap:12px;font-size:14px;line-height:26px}
+#log li span:nth-child(2){color:var(--hi)}
+#log li span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
+
+@keyframes up{from{transform:translateY(26px);opacity:0}}
+.move{animation:up .26s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Cueline</span>
+  <nav aria-label="Main">
+    <a href="#" aria-current="page">Live</a>
+    <a href="#script">Prompt book</a>
+    <a href="#cues">Cue list</a>
+    <a href="#company">Company</a>
+    <a href="#report">Show report</a>
+  </nav>
+  <span class="show">The Salt Orchard, performance 14</span>
+</header>
+
+<section class="time" aria-label="Time">
+  <div class="clock"><b id="run"></b><span id="runlabel">running</span></div>
+  <svg id="track" viewBox="0 0 880 64" role="img" aria-label="Act one: cues by minute, up to the interval"></svg>
+  <div class="clock"><b id="left"></b><span id="leftlabel">to the interval</span></div>
+</section>
+
+<main>
+  <ol id="before" aria-label="Last fired"></ol>
+  <div><button id="back" class="ghost"></button></div>
+
+  <section id="next" aria-live="polite" aria-label="Next cue"></section>
+  <button id="go"><strong>GO</strong><span id="why"></span></button>
+
+  <div>
+    <ol id="after" aria-label="Coming up"></ol>
+    <div class="below">
+      <section>
+        <div class="heads"><h2>Actors to call</h2></div>
+        <ul id="calls"></ul>
+      </section>
+      <section>
+        <div class="heads" role="tablist">
+          <button class="tab" role="tab" id="tn" aria-controls="notes" aria-selected="true">Notes for tonight</button>
+          <button class="tab" role="tab" id="tl" aria-controls="log" aria-selected="false"></button>
+        </div>
+        <ul id="notes" role="tabpanel" aria-labelledby="tn">
+          <li><b>Teodor Vass is on as Halden.</b> He takes the scene 5 exit stage left, not right.</li>
+          <li><b>Spare lamp on the desk.</b> It is slow to light, so give Lights 19 a beat.</li>
+          <li><b>Two latecomers for row C.</b> Front of house seats them at the interval.</li>
+        </ul>
+        <ol id="log" role="tabpanel" aria-labelledby="tl" tabindex="0" hidden></ol>
+      </section>
+    </div>
+  </div>
+  <div>
+    <button id="hold" class="ghost"></button>
+    <ul id="depts" aria-label="Departments"></ul>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const sec=s=>{const[m,x]=s.split(':');return m*60+ +x};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const END=sec('62:00');
+
+// fired so far: time, cue, instruction, words it hung on
+const fired=`0:00|Lights 1|House to half|Clearance from front of house
+0:20|Sound 1|Pre-show music out|House at half
+0:32|Lights 2|House out, blackout|Music out
+0:40|Fly 1|House curtain out|Blackout complete
+0:48|Lights 3|Dawn, 15 seconds|Curtain clear
+1:05|Sound 2|Gulls and distant bell|Maren enters
+4:12|Lights 4|Kitchen lifts|“Put the kettle on.”
+7:36|Sound 3|Knock at the door|Maren sits
+9:50|Lights 5|Door light on|“Come in, then.”
+11:02|Lights 6|Blackout, 3 seconds|“We open at six.”
+11:06|Crew 1|Table off, crates on|Blackout complete
+11:30|Lights 7|Orchard, midday|Crew clear
+11:34|Sound 4|Wind in the trees|With the light
+15:18|Lights 8|Cloud passes, 20 seconds|“It never rains here.”
+18:40|Sound 5|Thunder, far off|Odile looks up
+21:07|Lights 9|Storm state|“Bring the baskets in!”
+23:52|Lights 10|Blackout on the thunder|Second thunder
+23:55|Fly 2|Tree line in, bar 9|Blackout complete
+24:01|Crew 2|Boat on from stage right|Tree line landed
+24:30|Lights 11|Harbour, night|Crew clear
+24:34|Sound 6|Water against the hull|With the light
+29:15|Lights 12|Lantern on|Bram strikes the match
+33:44|Sound 7|Ship’s horn, once|“Listen.”
+36:58|Lights 13|Fade to black, 6 seconds|“Row, then.”
+37:06|Fly 3|Tree line out, bar 9|Blackout complete
+37:10|Crew 3|Boat off, desk on|Tree line clear
+37:18|Fly 4|Window wall in, bar 14|Boat clear
+37:41|Lights 14|Study, late afternoon|Wall landed
+37:45|Sound 8|Gulls, close|With the light
+42:20|Lights 15|Sun drops behind the wall|“You sold the trees.”
+46:55|Lights 16|Desk lamp on|Maren turns the switch
+47:31|Sound 9|Gulls out|“They’ve gone in.”`.split('\n').map(l=>{const[t,n,w,o]=l.split('|');return{t:sec(t),n,w,o}});
+
+// still to come before the interval: planned time, cue, instruction, page, speaker, line (cue word in *stars*), line before
+const ahead=`48:35|Lights 17|Fade to dusk, lamp stays lit, 8 seconds|41|Maren|Leave the lamp. He’ll want to see it from the *water*.|Halden|It’s late. I’ll put that out.
+49:10|Sound 10|Tide rises under the scene|42|Halden|No one has come by sea since *March*.|Maren|Someone will.
+49:50|Fly 5|Window wall out, bar 14|42|Halden|Then open it, and let me *look*.|Maren|You could if you opened the window.
+51:00|Lights 18|Moon through the orchard|43|Maren|There. Do you see *him*?|Halden|I see trees.
+54:20|Sound 11|Oars, stage left to right|45|Odile|Hush. *Count* them.|Bram|That’s a boat.
+57:05|Lights 19|Desk lamp out|46|Halden|Now we’re *even*.|Maren|Don’t you touch it.
+60:15|Crew 4|Desk off, crates on|48|Bram|Take it *all*.|Odile|And the desk?
+61:35|Lights 20|Blackout, 2 seconds|49|Maren|He’s *home*.|Halden|Who is it?
+61:42|Fly 6|House curtain in|49||Blackout *complete*||
+61:55|Lights 21|House lights up|49||Curtain *landed*||`.split('\n').map(l=>{const[t,n,w,p,s,q,s0,q0]=l.split('|');return{plan:sec(t),n,w,p,s,q,s0,q0}});
+
+const events=fired.map(f=>({...f}));
+const depts=[{k:'Lights',n:'Lights',ok:true},{k:'Sound',n:'Sound',ok:true},
+  {k:'Fly',n:'Fly',ok:false,why:'Re-weighting bar 14, needed for Fly 5'},{k:'Crew',n:'Stage crew',ok:true}];
+const calls=[{at:sec('48:00'),who:'Teodor Vass',to:'Halden, stage left dock'},
+  {at:sec('51:30'),who:'Ilse Marrow, Piet Orlan',to:'Odile and Bram, stage right'},
+  {at:sec('56:00'),who:'Full company',to:'Scene 5 close, both wings'}];
+const scenes=[0,11,24,37.6,51,62];
+let now=sec('48:12'),held=false,lock=0;
+
+const dept=c=>depts.find(d=>c.n.startsWith(d.k));
+const split=n=>n.replace(/ (\d+)$/,' <b>$1</b>');
+// a long line loses its start, never its end: the end is what the cue hangs on
+const tail=s=>s.length<=38?s:'… '+s.slice(-34).replace(/^\S*\s/,'');
+const clean=c=>{const s=tail(c.q.replace(/\*/g,''));return c.s?`<q>${s}</q>`:`<i>${s}</i>`};
+
+function drawTrack(){
+  const W=880,x=s=>Math.min(s,END)/END*W;let h='';
+  for(let i=0;i<5;i++){
+    const a=x(scenes[i]*60)+(i?2:0),b=x(scenes[i+1]*60)-(i<4?2:0),p=Math.max(a,Math.min(b,x(now))),cur=now>=scenes[i]*60&&now<scenes[i+1]*60;
+    h+=`<text x="${a}" y="10" class="${cur?'now':''}">Scene ${i+1}</text><rect x="${a}" y="42" width="${b-a}" height="3" fill="#2b3931"/>`;
+    if(p>a)h+=`<rect x="${a}" y="42" width="${p-a}" height="3" fill="#a9b6ad"/>`;
+  }
+  for(const c of fired)h+=`<rect x="${x(c.t)-1}" y="24" width="2" height="14" fill="#7d8b82"><title>${c.n}, ${fmt(c.t)}</title></rect>`;
+  ahead.forEach((c,i)=>h+=`<rect x="${x(c.plan)-1}" y="24" width="2" height="14" fill="${i?'#3b4a41':'#35c877'}"><title>${c.n}, planned ${fmt(c.plan)}</title></rect>`);
+  for(let m=0;m<=60;m+=10)h+=`<text x="${x(m*60)}" y="62" text-anchor="${m?'middle':'start'}">${m}${m?'':' min'}</text>`;
+  h+=`<rect x="${x(now)-1.5}" y="18" width="3" height="31" rx="1.5" fill="#e9f0eb"/>`;
+  $('track').innerHTML=h;
+}
+function blocked(){
+  if(!ahead.length)return'Act one is done';
+  if(held)return'Show on hold';
+  const d=dept(ahead[0]);return d.ok?'':d.n+' not ready';
+}
+function draw(move){
+  $('before').innerHTML=fired.slice(-2).map(c=>`<li class="row"><span class="n">${c.n}</span><span class="what">${c.w}</span><i>${c.o}</i><span class="t">${fmt(c.t)}</span></li>`).join('');
+  $('after').innerHTML=ahead.slice(1,4).map(c=>`<li class="row ${dept(c).ok?'':'warn'}"><span class="n">${c.n}</span><span class="what">${c.w}</span>${clean(c)}<span class="t">${c.p?'p. '+c.p:''}</span></li>`).join('');
+  const c=ahead[0];
+  $('next').innerHTML=c?`<h1 class="name">${split(c.n)}</h1><p class="do">${c.w}</p>
+    <div class="script">${c.s0?`<span class="who">${c.s0}</span><span>${c.q0}</span>`:''}
+    <span class="who">${c.s||'On action'}</span><span class="hang">${c.q.replace(/\*(.+?)\*/,'<mark>$1</mark>')}</span>
+    </div>`:`<h1 class="name">Interval</h1>`;
+  if(move)for(const id of['before','next','after']){const e=$(id);e.classList.remove('move');void e.offsetWidth;e.classList.add('move')}
+  const last=fired[fired.length-1];
+  $('back').textContent=last?'Back to '+last.n:'Back';$('back').disabled=!last;
+  $('hold').textContent=held?'Resume the show':'Hold the show';$('hold').classList.toggle('on',held);
+  const b=blocked();$('go').setAttribute('aria-disabled',!!b);$('why').textContent=b||'Space bar';
+  $('tl').textContent='Log, '+fired.length+' fired';
+  $('log').innerHTML=[...events].reverse().map(e=>`<li><span>${fmt(e.t)}</span><span>${e.n}</span><span title="${e.w}">${e.w}</span></li>`).join('');
+  $('depts').innerHTML=depts.map((d,i)=>`<li class="${d.ok?'':'bad'}"><span>${d.n}${d.ok?'':' not ready'}</span>${d.ok?`<button class="state" data-d="${i}" title="Set ${d.n} to not ready">Ready</button>`:`<button class="ghost small" data-d="${i}">Mark ready</button>`}${!d.ok&&d.why?`<p>${d.why}</p>`:''}</li>`).join('');
+  drawTrack();
+}
+function drawCalls(){
+  $('calls').innerHTML=calls.map((c,i)=>`<li class="${c.done?'done':''}"><span class="in"></span><span><span class="who">${c.who}</span><small>${c.to}</small></span><button class="ghost small" data-c="${i}" aria-label="${c.done?'Undo call':'Mark called'}: ${c.who}">${c.done?'Undo':'Mark called'}</button></li>`).join('');
+  tick();
+}
+function tick(){
+  $('run').textContent=fmt(now);$('runlabel').textContent=held?'on hold':'running';
+  $('left').textContent=fmt(Math.abs(END-now));$('leftlabel').textContent=now>END?'past the interval':'to the interval';
+  [...$('calls').children].forEach((li,i)=>{const c=calls[i],d=c.at-now;li.classList.toggle('due',!c.done&&d<=0);
+    li.firstChild.textContent=c.done?fmt(c.done):d<=0?'Now':fmt(d)});
+}
+function go(){
+  if(blocked()||Date.now()<lock)return;
+  lock=Date.now()+500; // a double press must not fire two cues
+  const c=ahead.shift(),f={...c,t:now,o:c.s?'“'+tail(c.q.replace(/\*/g,''))+'”':c.q.replace(/\*/g,'')};
+  fired.push(f);events.push({t:now,n:f.n,w:f.w});draw(true);
+}
+function back(){
+  const f=fired.pop();if(!f)return;
+  ahead.unshift(f.q?f:{...f,plan:f.t,p:'',s:f.o[0]==='“'?'Line':'',q:'*'+f.o.replace(/[“”]/g,'')+'*'});
+  events.push({t:now,n:f.n,w:'Stepped back'});draw(true);
+}
+function setHold(){held=!held;events.push({t:now,n:'Show',w:held?'Hold':'Resumed'});draw();tick()}
+function tab(log){$('tl').setAttribute('aria-selected',log);$('tn').setAttribute('aria-selected',!log);$('log').hidden=!log;$('notes').hidden=log}
+
+$('go').onclick=go;$('back').onclick=back;$('hold').onclick=setHold;
+$('tn').onclick=()=>tab(false);$('tl').onclick=()=>tab(true);
+$('depts').onclick=e=>{const b=e.target.closest('[data-d]');if(b){const i=b.dataset.d,d=depts[i];d.ok=!d.ok;d.why='';draw();if(!e.detail)$('depts').querySelector(`[data-d="${i}"]`).focus()}};
+$('calls').onclick=e=>{const b=e.target.closest('[data-c]');if(b){const i=b.dataset.c,c=calls[i];c.done=c.done?0:now;drawCalls();if(!e.detail)$('calls').querySelector(`[data-c="${i}"]`).focus()}};
+// after a mouse click, give the space bar back to GO
+addEventListener('click',e=>{if(e.detail&&document.activeElement!==document.body)document.activeElement.blur()});
+addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.target.closest('button,a,input,textarea'))return;
+  e.preventDefault();if(e.repeat)return;
+  $('go').classList.add('hit');setTimeout(()=>$('go').classList.remove('hit'),140);go();
+});
+setInterval(()=>{if(!held){now++;tick();drawTrack()}},1000);
+draw();drawCalls();</script>
+</body>
+</html>

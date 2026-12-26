@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Paydrum · Run payroll · December 2026</title>
+<style>
+  :root {
+    --cream: #F6F1E4;
+    --cream-2: #EAE2CC;
+    --card: #FFFDF8;
+    --ink: #1B2520;
+    --ink-2: #4A544D;
+    --muted: #656C63;
+    --line: #DDD4BD;
+    --line-2: #E8E0CC;
+    --green: #1E4D3B;
+    --green-2: #2D6A52;
+    --green-soft: #DFEADF;
+    --sage: #7FA892;
+    --sand: #C9B78A;
+    --amber: #8A570B;
+    --red: #9E3A2B;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    width: 1280px; min-height: 100vh; padding-bottom: 140px;
+    background: var(--cream); color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; }
+  h1, h2, h3, p, dl, dd, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--green-2); outline-offset: 3px; border-radius: 6px; }
+
+  /* Top bar */
+  .topbar { height: 60px; display: flex; align-items: center; padding: 0 40px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--green); }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--green); display: grid; place-items: center; }
+  .nav { display: flex; gap: 4px; margin-left: 40px; }
+  .nav a { color: var(--ink-2); text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 500; transition: background .15s; }
+  .nav a.active { background: var(--green-soft); color: var(--green); }
+  .nav a:hover:not(.active) { background: var(--cream-2); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--cream-2); display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+
+  /* Page head */
+  .page { padding: 24px 40px 0; }
+  .titlebar { display: flex; align-items: baseline; gap: 14px; }
+  h1 { font-size: 20px; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; }
+  h1 span { font-weight: 400; color: var(--ink-2); }
+  .state { color: var(--amber); font-weight: 600; }
+  .head-links { margin-left: auto; display: flex; gap: 28px; }
+
+  /* Text links and pop-overs */
+  .link, .pop > summary {
+    background: none; border: 0; padding: 0; color: var(--green); font-weight: 600; font-size: 13.5px;
+    text-decoration: underline; text-decoration-color: rgba(30,77,59,.35); text-underline-offset: 4px; text-decoration-thickness: 1px;
+    transition: text-decoration-color .15s, color .15s;
+  }
+  .link:hover, .pop > summary:hover { text-decoration-color: currentColor; color: var(--green-2); }
+  .link:active, .pop > summary:active { color: var(--ink); }
+  .pop { position: relative; }
+  .pop > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+  .pop > summary::-webkit-details-marker { display: none; }
+  .pop > summary svg { transition: transform .2s var(--ease); }
+  .pop[open] > summary svg { transform: rotate(180deg); }
+  .panel {
+    position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: 350px; padding: 20px 22px;
+    background: var(--card); border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 18px 44px rgba(27,37,32,.18);
+    animation: drop .18s var(--ease);
+  }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+  .steps { display: grid; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 22px 1fr; }
+  .steps b { font-weight: 600; }
+  .steps .mark { color: var(--muted); font-weight: 600; }
+  .steps .done .mark, .steps .current .mark, .steps .current b { color: var(--green); }
+  .steps small, .run-info small { display: block; font-size: 13px; color: var(--muted); }
+  .run-info { display: grid; gap: 14px; }
+  .run-info dt { font-size: 13px; color: var(--muted); }
+  .run-info dd { font-weight: 600; }
+  .run-info small { font-weight: 400; }
+
+  /* The one thing */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 60px; align-items: end; margin-top: 34px; }
+  .total-label { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+  .total-amount { font-size: 100px; font-weight: 700; letter-spacing: -.055em; line-height: 1; margin: 4px 0 0 -5px; color: var(--green); }
+  .total-note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .when { display: grid; grid-template-columns: 90px 1fr; gap: 10px 0; }
+  .when dt { color: var(--muted); }
+  .when dd { font-weight: 600; }
+  .when small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+
+  .money { margin-top: 26px; }
+  .bar { display: flex; height: 52px; border-radius: 14px; overflow: hidden; background: var(--cream-2); animation: fill .7s var(--ease); }
+  @keyframes fill { from { clip-path: inset(0 100% 0 0 round 14px); } to { clip-path: inset(0 0 0 0 round 14px); } }
+  .bar span { display: block; height: 100%; border-right: 2px solid var(--cream); }
+  .b-net { background: var(--green); }
+  .b-tax { background: var(--sage); }
+  .b-pen { background: var(--sand); }
+  .parts { display: grid; margin-top: 12px; }
+  .parts > div { padding-right: 18px; }
+  .parts dt { color: var(--ink-2); }
+  .parts dd { font-size: 17px; font-weight: 650; line-height: 1.35; }
+  .parts small { display: block; font-size: 12.5px; line-height: 1.45; color: var(--muted); font-weight: 400; margin-top: 3px; }
+  .parts .left { text-align: right; padding: 0; }
+
+  /* Below */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 60px; margin-top: 44px; align-items: start; }
+  h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
+
+  .warn { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .warn:last-child { border-bottom: 0; }
+  .warn h3 { font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .warn.red h3 { color: var(--red); }
+  .warn.amber h3 { color: var(--amber); }
+  .warn p { max-width: 520px; margin-top: 2px; }
+  .warn .links { display: flex; gap: 20px; }
+
+  .people { margin-top: 44px; }
+  .people-h { display: flex; align-items: center; gap: 20px; }
+  .counts { color: var(--ink-2); font-size: 13.5px; margin-right: auto; }
+  .red-t { color: var(--red); font-weight: 600; }
+  .warn-t { color: var(--amber); font-weight: 600; }
+  .search, textarea {
+    font: inherit; font-size: 13.5px; color: var(--ink); background: var(--card); border: 1px solid #C6BCA2; border-radius: 10px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search { width: 190px; height: 36px; padding: 0 12px; }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  .search:hover, textarea:hover { border-color: var(--muted); }
+  .search:focus, textarea:focus { border-color: var(--green-2); box-shadow: 0 0 0 3px var(--green-soft); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 9px 0 9px 20px; text-align: right; border-bottom: 1px solid var(--line-2); white-space: nowrap; vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 500; border-bottom-color: var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th.l, td.l { text-align: left; padding-left: 32px; }
+  td small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+  td small.warn-t { color: var(--amber); font-weight: 600; }
+  .who-name { font-weight: 600; }
+  td.net { font-weight: 650; }
+  td.quiet { color: var(--muted); }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: rgba(255,253,248,.85); }
+  tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; padding-top: 12px; }
+  .none { padding: 18px 0; color: var(--ink-2); }
+
+  /* Side column */
+  .side { display: grid; gap: 44px; }
+  .changes { margin-top: 12px; display: grid; gap: 14px; }
+  .changes span { display: block; color: var(--muted); font-size: 13px; }
+  .changes b { font-size: 15px; font-weight: 650; }
+  .notes { display: grid; gap: 14px; margin: 12px 0 18px; }
+  .notes .by { display: block; color: var(--muted); font-size: 13px; }
+  textarea { display: block; width: 100%; resize: vertical; min-height: 66px; padding: 9px 12px; }
+  .note-add { margin-top: 10px; }
+
+  /* Action bar */
+  .actionbar {
+    position: fixed; left: 0; bottom: 0; z-index: 10; width: 1280px; height: 84px; padding: 0 40px;
+    display: flex; align-items: center; gap: 12px; background: var(--card); border-top: 1px solid var(--line);
+  }
+  .due { font-size: 16px; }
+  .due b { font-weight: 700; }
+  .due span { color: var(--ink-2); }
+  .stop { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+  .stop a { color: var(--red); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .stop a:hover { text-decoration-thickness: 2px; }
+  .ab-buttons { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .saved { color: var(--muted); font-size: 13px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 10px;
+    border: 1px solid #B9C6B8; background: transparent; color: var(--green); font-weight: 600; font-size: 14px; white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  .btn:hover { background: var(--green-soft); border-color: var(--green-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.small { height: 36px; padding: 0 14px; font-size: 13.5px; }
+  .btn.primary { height: 48px; padding: 0 26px; font-size: 15.5px; background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.primary:hover { background: var(--green-2); }
+
+  /* Dialogs and toast */
+  dialog { border: 0; border-radius: 16px; padding: 0; width: 640px; max-height: 80vh; color: var(--ink); box-shadow: 0 24px 60px rgba(27,37,32,.25); background: var(--card); }
+  dialog[open] { animation: rise .2s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  dialog::backdrop { background: rgba(27,37,32,.35); }
+  .dlg-h { display: flex; align-items: center; padding: 22px 24px 8px; }
+  .dlg-h button { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; background: none; border: 0; font-size: 22px; color: var(--ink-2); line-height: 1; }
+  .dlg-h button:hover { background: var(--cream-2); }
+  .dlg-b { padding: 8px 24px 24px; overflow: auto; max-height: calc(80vh - 72px); }
+  .slip-list li { display: grid; grid-template-columns: 1fr 100px 100px 100px; gap: 18px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px; }
+  .slip-list li:last-child { border-bottom: 0; }
+  .slip-list .h { color: var(--muted); font-size: 13px; }
+  .slip-list .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .confirm-b p { margin: 0 0 12px; color: var(--ink-2); }
+  .confirm-row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; }
+  .toast {
+    position: fixed; right: 40px; bottom: 100px; z-index: 30; background: var(--ink); color: #F6F1E4; padding: 12px 16px;
+    border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2); font-size: 13.5px; opacity: 0;
+    transform: translateY(8px); transition: all .2s ease; pointer-events: none; max-width: 420px;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12V4h4.2a3 3 0 0 1 0 6H3" stroke="#F6F1E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12l3-3" stroke="#F6F1E4" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    Paydrum
+  </div>
+  <nav class="nav">
+    <a href="#">Home</a>
+    <a href="#" class="active">Payroll</a>
+    <a href="#">People</a>
+    <a href="#">Time off</a>
+    <a href="#">Reports</a>
+  </nav>
+  <div class="topbar-right">
+    <span>Fernwick Joinery Ltd</span>
+    <div class="avatar">DW</div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="titlebar">
+    <h1>Run payroll <span>December 2026</span></h1>
+    <span class="state">Draft, not approved</span>
+    <div class="head-links">
+      <details class="pop">
+        <summary>Step 3 of 5: Clear warnings <svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <ol class="panel steps">
+          <li class="done"><span class="mark">✓</span><div><b>Import hours</b><small>Done, timesheets synced</small></div></li>
+          <li class="done"><span class="mark">✓</span><div><b>Check employees</b><small>Done, 9 of 9 reviewed</small></div></li>
+          <li class="current" aria-current="step"><span class="mark">3</span><div><b>Clear warnings</b><small>In progress, <span id="step3-open">2</span> open</small></div></li>
+          <li><span class="mark">4</span><div><b>Approve</b><small>Waiting for owner sign-off</small></div></li>
+          <li><span class="mark">5</span><div><b>Pay &amp; file</b><small>Waiting. Bank file sent 31 Dec, tax filed by 7 Jan</small></div></li>
+        </ol>
+      </details>
+      <details class="pop">
+        <summary>Run ID and last approval <svg width="10" height="7" viewBox="0 0 10 7" fill="none" aria-hidden="true"><path d="M1 1.2l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <dl class="panel run-info">
+          <div><dt>Run ID</dt><dd>PR-2026-12</dd></div>
+          <div><dt>Prepared by</dt><dd>Dana Whitfield</dd></div>
+          <div><dt>Last month approved by</dt><dd>Marcus Doyle, Owner<small>November 2026 run, 28 Nov, 15:12</small></dd></div>
+        </dl>
+      </details>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="This run">
+    <div>
+      <div class="total-label">Total to be paid</div>
+      <div class="total-amount num" id="total-amount">$0.00</div>
+      <p class="total-note">Includes employer costs of <span class="num" id="emp-costs">$0.00</span></p>
+    </div>
+    <dl class="when">
+      <dt>Pay date</dt><dd>Thu 31 Dec 2026<small>Funds leave account at 09:00</small></dd>
+      <dt>Pay period</dt><dd>1 – 31 Dec 2026<small>Monthly, 31 days</small></dd>
+      <dt>Employees</dt><dd><span id="sum-headcount">9 people</span><small id="sum-heads"></small></dd>
+    </dl>
+  </section>
+
+  <section class="money" aria-label="Where the money goes, out of the bank balance">
+    <div class="bar" id="bar" aria-hidden="true"><span class="b-net"></span><span class="b-tax"></span><span class="b-pen"></span></div>
+    <dl class="parts" id="parts">
+      <div><dt>Net pay</dt><dd class="num"><span id="b-net">$0.00</span><small>Paid to 9 bank accounts</small></dd></div>
+      <div><dt>Taxes</dt><dd class="num"><span id="b-tax">$0.00</span><small>Income tax and social contributions to tax office, filed by 7 Jan</small></dd></div>
+      <div><dt>Pension</dt><dd class="num"><span id="b-pen">$0.00</span><small>Employee 5% + employer 3%<br>to Meadowlark Pension Trust</small></dd></div>
+      <div class="left"><dt>Left in bank after run</dt><dd class="num"><span id="bank-left">$0.00</span><small>of $86,410.22 balance on 31 Dec<br>Crestmoor Bank, Operating<br>Current account ending 4821</small></dd></div>
+    </dl>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section id="warnings">
+        <h2>Clear before approval</h2>
+        <div class="warn red">
+          <div>
+            <h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l6.6 11.9H1.4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.2v3.4M8 11.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Missing bank account</h3>
+            <p id="warn-bank"></p>
+          </div>
+          <div class="links">
+            <button class="link" type="button" onclick="toast('Bank details request re-sent to Grace Ihejirika')">Resend form</button>
+            <button class="link" type="button" onclick="toast('Net pay for Grace Ihejirika will be held this run')">Hold her pay</button>
+          </div>
+        </div>
+        <div class="warn amber">
+          <div>
+            <h3><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l6.6 11.9H1.4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.2v3.4M8 11.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Unusual overtime</h3>
+            <p id="warn-ot"></p>
+          </div>
+          <div class="links">
+            <button class="link" type="button" onclick="toast('Opened timesheet for Omar Haddad')">View timesheet</button>
+            <button class="link" type="button" onclick="toast('Marked as confirmed by site manager')">Mark confirmed</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="people">
+        <div class="people-h">
+          <h2>Employees</h2>
+          <span class="counts" id="counts"></span>
+          <button class="link" type="button" onclick="exportCsv()">Export CSV</button>
+          <input class="search" type="search" placeholder="Search employees" aria-label="Search employees" oninput="filterRows(this.value)">
+        </div>
+        <table>
+          <thead>
+            <tr><th aria-sort="ascending">Name, A–Z</th><th>Hours</th><th>Gross, USD</th><th>Deductions</th><th>Net</th><th class="l">Status</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+          <tfoot>
+            <tr><td>Total, 9 employees</td><td class="num" id="t-hours"></td><td class="num" id="t-gross"></td><td class="num" id="t-ded"></td><td class="num" id="t-net"></td><td></td></tr>
+          </tfoot>
+        </table>
+        <p class="none" id="none" hidden>No employee matches that name.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section>
+        <h2>Changes since November</h2>
+        <ul class="changes" id="changes"></ul>
+      </section>
+      <section>
+        <h2>Notes for the approver</h2>
+        <ul class="notes">
+          <li><span class="by">Dana Whitfield, 22 Dec</span>Omar's extra hours were for the Alder Court install. Site manager confirmation is pending.</li>
+          <li><span class="by">Dana Whitfield, 23 Dec</span>Bank form sent to Grace. She said she would reply after the holidays.</li>
+        </ul>
+        <textarea id="note-input" aria-label="Add a note for the approver" placeholder="Add a note…"></textarea>
+        <div class="note-add"><button class="btn small" type="button" onclick="addNote()">Add note</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="actionbar">
+  <div>
+    <div class="due"><b>Approve by Tue 29 Dec 2026, 17:00</b> <span class="num">3 days 6 h 12 min left</span></div>
+    <div class="stop"><a href="#warnings" id="ab-open"></a> Approving is final and cannot be undone.</div>
+  </div>
+  <div class="ab-buttons">
+    <span class="saved" id="saved">Saved 22 Dec, 16:40</span>
+    <button class="btn" type="button" onclick="saveDraft()">Save draft</button>
+    <button class="btn" type="button" onclick="previewSlips()">Preview payslips</button>
+    <button class="btn primary" type="button" onclick="approve()">Approve run</button>
+  </div>
+</div>
+
+<dialog id="slips">
+  <div class="dlg-h"><h2>Payslip preview · December 2026</h2><button type="button" onclick="document.getElementById('slips').close()" aria-label="Close">×</button></div>
+  <div class="dlg-b">
+    <ul class="slip-list" id="slip-list"></ul>
+  </div>
+</dialog>
+
+<dialog id="confirm">
+  <div class="dlg-h"><h2>Approve December run?</h2><button type="button" onclick="document.getElementById('confirm').close()" aria-label="Close">×</button></div>
+  <div class="dlg-b confirm-b">
+    <p>You are about to approve run PR-2026-12 for <b id="confirm-total">$0.00</b>.</p>
+    <p><b>This cannot be undone.</b> Once approved, the run is locked and the bank file is prepared for 31 Dec.</p>
+    <p id="confirm-open" style="color:var(--amber)"></p>
+    <div class="confirm-row">
+      <button class="btn" type="button" onclick="document.getElementById('confirm').close()">Cancel</button>
+      <button class="btn primary" type="button" onclick="confirmApprove()">Yes, approve run</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+  const fmt = x => money.format(x);
+
+  const RATES = { tax: 0.14, ni: 0.06, pen: 0.05, erNi: 0.07, erPen: 0.03 };
+  const LAST_MONTH_GROSS = 43141.00;
+  const LAST_MONTH_HEADCOUNT = 8;
+  const BALANCE = 86410.22;
+  const OT_THRESHOLD = 25;
+
+  const staff = [
+    { name: 'Lena Brandt',     role: 'Operations lead',           reg: 160, ot: 4,  rate: 38.00, bank: true },
+    { name: 'Tomás Vega',      role: 'Warehouse',                 reg: 160, ot: 12, rate: 24.50, bank: true },
+    { name: 'Priya Raman',     role: 'Bookkeeper',                reg: 152, ot: 0,  rate: 31.00, bank: true },
+    { name: 'Dev Halloran',    role: 'Field technician',          reg: 160, ot: 9,  rate: 27.25, bank: true },
+    { name: 'Sofia Marchetti', role: 'Designer',                  reg: 160, ot: 0,  rate: 33.00, bank: true },
+    { name: 'Omar Haddad',     role: 'Installer',                 reg: 160, ot: 38, rate: 26.00, bank: true, flagOt: true },
+    { name: 'Grace Ihejirika', role: 'Customer support',          reg: 160, ot: 2,  rate: 22.75, bank: false },
+    { name: 'Jonas Keller',    role: 'Delivery driver, part-time', reg: 120, ot: 0,  rate: 29.00, bank: true, newStarter: true },
+    { name: 'Ruth Adeyemi',    role: 'Site manager',              reg: 160, ot: 0,  rate: 41.00, bank: true }
+  ];
+
+  const calc = s => {
+    const gross = r2(s.reg * s.rate + s.ot * s.rate * 1.5);
+    const tax = r2(gross * RATES.tax);
+    const ni = r2(gross * RATES.ni);
+    const pen = r2(gross * RATES.pen);
+    const ded = r2(tax + ni + pen);
+    const net = r2(gross - ded);
+    const erNi = r2(gross * RATES.erNi);
+    const erPen = r2(gross * RATES.erPen);
+    return { ...s, hours: s.reg + s.ot, gross, tax, ni, pen, ded, net, erNi, erPen };
+  };
+
+  const rows = staff.map(calc).sort((a, b) => a.name.localeCompare(b.name));
+  const sum = (k) => r2(rows.reduce((t, r) => t + r[k], 0));
+
+  const totals = {
+    hours: rows.reduce((t, r) => t + r.hours, 0),
+    gross: sum('gross'),
+    ded: sum('ded'),
+    net: sum('net'),
+    tax: r2(sum('tax') + sum('ni') + sum('erNi')),
+    pen: r2(sum('pen') + sum('erPen')),
+    erCosts: r2(sum('erNi') + sum('erPen'))
+  };
+  totals.total = r2(totals.net + totals.tax + totals.pen);
+
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // [kind, label, what it means for this run]
+  function statusOf(r) {
+    if (!r.bank) return ['held', 'Held, no bank', 'Will not be paid this run'];
+    if (r.flagOt) return ['review', 'Review overtime', 'Check before approving'];
+    if (r.newStarter) return ['ok', 'Ready', 'New starter'];
+    return ['ok', 'Ready', ''];
+  }
+
+  function renderRows() {
+    const tone = { ok: '', review: 'warn-t', held: 'red-t' };
+    document.getElementById('rows').innerHTML = rows.map(r => {
+      const [kind, label, note] = statusOf(r);
+      const ot = r.ot > 0 ? `<small class="${r.flagOt ? 'warn-t' : ''}">incl. ${r.ot} h overtime</small>` : '';
+      return `<tr data-name="${esc(r.name.toLowerCase())}">
+        <td><span class="who-name">${esc(r.name)}</span><small>${esc(r.role)}</small></td>
+        <td class="num">${r.hours} h${ot}</td>
+        <td class="num">${fmt(r.gross)}</td>
+        <td class="num">${fmt(r.ded)}</td>
+        <td class="num net">${fmt(r.net)}</td>
+        <td class="l ${kind === 'ok' ? 'quiet' : ''}"><span class="${tone[kind]}">${label}</span>${note ? `<small>${note}</small>` : ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterRows(q) {
+    q = q.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('#rows tr').forEach(tr => {
+      const hit = tr.dataset.name.includes(q);
+      tr.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    document.getElementById('none').hidden = shown > 0;
+  }
+
+  function renderTotals() {
+    const set = (id, v) => document.getElementById(id).textContent = v;
+    set('t-hours', totals.hours + ' h');
+    set('t-gross', fmt(totals.gross));
+    set('t-ded', fmt(totals.ded));
+    set('t-net', fmt(totals.net));
+    set('total-amount', fmt(totals.total));
+    set('emp-costs', fmt(totals.erCosts));
+    set('b-net', fmt(totals.net));
+    set('b-tax', fmt(totals.tax));
+    set('b-pen', fmt(totals.pen));
+    set('bank-left', fmt(r2(BALANCE - totals.total)));
+
+    // The bar is the whole bank balance; the pale end is what stays in the account
+    const share = v => (v / BALANCE * 100).toFixed(2) + '%';
+    const bars = document.querySelectorAll('#bar span');
+    bars[0].style.width = share(totals.net);
+    bars[1].style.width = share(totals.tax);
+    bars[2].style.width = share(totals.pen);
+    document.getElementById('parts').style.gridTemplateColumns =
+      `${share(totals.net)} ${share(totals.tax)} minmax(0, 1fr) auto`;
+
+    const grossDiff = r2(totals.gross - LAST_MONTH_GROSS);
+    const grossPct = (grossDiff / LAST_MONTH_GROSS * 100).toFixed(1);
+    const hasNew = rows.find(r => r.newStarter);
+    const otTotal = rows.reduce((t, r) => t + r.ot, 0);
+    const avgOt = (otTotal / rows.length).toFixed(1);
+    const flagged = rows.find(r => r.flagOt);
+    const missing = rows.find(r => !r.bank);
+
+    set('sum-headcount', rows.length + ' people');
+    set('warn-bank',
+      `${missing.name} has no bank account on file. Her net pay of ${fmt(missing.net)} will be held out of the bank file until details are added.`);
+    set('warn-ot',
+      `${flagged.name} logged ${flagged.ot} h overtime, above the ${OT_THRESHOLD} h review threshold. The team average is ${avgOt} h.`);
+
+    document.getElementById('changes').innerHTML = [
+      ['Gross pay', `Up ${fmt(grossDiff)} (+${grossPct}%)`, `November: ${fmt(LAST_MONTH_GROSS)}`],
+      ['Overtime', `${otTotal} h`, 'November: 40 h'],
+      ['New starter', esc(hasNew.name), `Part-time, ${hasNew.reg} h`],
+      ['Pay rate', 'Priya Raman', '$29.50 → $31.00 /h from 1 Dec'],
+      ['Bank details changed', 'Sofia Marchetti', 'Verified 18 Dec']
+    ].map(([what, value, note]) => `<li><span>${what}</span><b class="num">${value}</b><span class="num">${note}</span></li>`).join('');
+
+    // Status counts and approval warnings, all from the same rows above
+    const openCount = rows.filter(r => !r.bank || r.flagOt).length;
+    const newCount = rows.filter(r => r.newStarter).length;
+    const counts = { ok: 0, review: 0, held: 0 };
+    rows.forEach(r => counts[statusOf(r)[0]]++);
+
+    set('ab-open', openCount ? `${openCount} warning${openCount > 1 ? 's' : ''} open.` : '');
+    set('step3-open', openCount);
+    set('sum-heads', `${LAST_MONTH_HEADCOUNT} paid last month, ${newCount} new starter`);
+    document.getElementById('counts').innerHTML =
+      `${counts.ok} ready, <span class="warn-t">${counts.review} to review</span>, <span class="red-t">${counts.held} held</span>`;
+    set('confirm-total', fmt(totals.total));
+    set('confirm-open', openCount
+      ? `${openCount} warning${openCount > 1 ? 's are' : ' is'} still open. You can approve anyway, but check them first.`
+      : 'No warnings are open.');
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function saveDraft() {
+    document.getElementById('saved').textContent = 'Saved just now';
+    toast('Draft saved');
+  }
+
+  function approve() {
+    document.getElementById('confirm').showModal();
+  }
+
+  function confirmApprove() {
+    const open = rows.filter(r => !r.bank || r.flagOt).length;
+    document.getElementById('confirm').close();
+    toast(`Run approved with ${open} open warnings. Recorded in the audit log.`);
+  }
+
+  function addNote() {
+    const input = document.getElementById('note-input');
+    const text = input.value.trim();
+    if (!text) { toast('Write a note first'); return; }
+    const ul = document.querySelector('.notes');
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="by">Dana Whitfield, just now</span>${esc(text)}`;
+    ul.appendChild(li);
+    input.value = '';
+    toast('Note added');
+  }
+
+  function exportCsv() {
+    const header = ['Employee', 'Role', 'Hours', 'Gross', 'Deductions', 'Net', 'Income tax', 'Employee NI', 'Employee pension', 'Employer NI', 'Employer pension'];
+    const lines = rows.map(r => [r.name, r.role, r.hours, r.gross, r.ded, r.net, r.tax, r.ni, r.pen, r.erNi, r.erPen]);
+    const csv = [header, ...lines].map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'paydrum-run-PR-2026-12.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Exported paydrum-run-PR-2026-12.csv');
+  }
+
+  function previewSlips() {
+    document.getElementById('slip-list').innerHTML =
+      `<li class="h"><span>Employee</span><span class="r">Gross</span><span class="r">Deductions</span><span class="r">Net</span></li>` +
+      rows.map(r => `<li>
+        <span>${esc(r.name)}<br><small style="color:var(--muted)">${r.hours} h</small></span>
+        <span class="r">${fmt(r.gross)}</span>
+        <span class="r">${fmt(r.ded)}</span>
+        <span class="r"><b>${fmt(r.net)}</b></span>
+      </li>`).join('');
+    document.getElementById('slips').showModal();
+  }
+
+  // Pop-overs close on an outside click, on Escape, or when another one opens
+  const pops = document.querySelectorAll('.pop');
+  document.addEventListener('click', e => pops.forEach(p => { if (!p.contains(e.target)) p.open = false; }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') pops.forEach(p => { if (p.open) { p.open = false; p.querySelector('summary').focus(); } });
+  });
+
+  renderRows();
+  renderTotals();
+</script>
+</body>
+</html>

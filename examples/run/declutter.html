@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopmile · Today</title>
+<style>
+  :root {
+    --coral: #F0533F;
+    --coral-deep: #D03A27;
+    --coral-tint: #FFE3DC;
+    --coral-track: #FFD0C6;
+    --yellow: #FFC83D;
+    --yellow-ink: #6B4E00;
+    --bg: #FFF8F4;
+    --ink: #1E1B2E;
+    --ink-2: #5F5B70;
+    --ink-3: #8A8698;
+    --line: #F0E6E1;
+    --rule: #EADCD5;
+    --gray-step: #EEEBF0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+  body {
+    background: #E9E4E1;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+  }
+  @media (min-width: 500px) {
+    .phone { border-radius: 36px; box-shadow: 0 24px 60px rgba(30,27,46,.25); }
+  }
+
+  .status {
+    height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px;
+    font-size: 15px; font-weight: 600;
+  }
+  .status .dots { display: flex; gap: 5px; align-items: center; }
+  .status .dots span { width: 16px; height: 9px; border-radius: 3px; border: 1.5px solid var(--ink); position: relative; }
+  .status .dots span::after { content: ""; position: absolute; inset: 1.5px 2px; background: var(--ink); border-radius: 1px; }
+
+  .scroll {
+    position: absolute; top: 44px; bottom: 84px; left: 0; right: 0;
+    overflow-y: auto;
+    padding: 4px 20px 28px;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  button, summary { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 18px; font-size: 14px; line-height: 1.4; }
+  .greet { font-weight: 650; }
+  .muted { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--yellow);
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  }
+
+  section { margin-top: 40px; }
+  h2 { font-size: 20px; font-weight: 750; letter-spacing: -.015em; line-height: 1.25; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+
+  /* Quiet buttons: coral text, no fill */
+  .link {
+    min-height: 44px; border: 0; background: none; padding: 0 10px; margin: 0 -10px; border-radius: 12px;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex: none;
+    font-size: 15px; font-weight: 650; color: var(--coral-deep); cursor: pointer;
+    transition: background .15s, transform .15s;
+  }
+  .link svg { width: 18px; height: 18px; flex: none; }
+  .link:hover { background: var(--coral-tint); }
+  .link:active { background: var(--coral-track); transform: scale(.97); }
+
+  /* Today's run */
+  .today { margin-top: 0; }
+  .today h2 { font-size: 24px; transition: color .2s; }
+  .amount { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 20px; }
+  .dur { display: flex; align-items: baseline; gap: 4px; font-size: 24px; font-weight: 700; }
+  .dur b { font-size: 116px; font-weight: 800; letter-spacing: -.06em; line-height: .8; margin-left: -6px; padding-right: 6px; font-variant-numeric: tabular-nums; }
+  .target { text-align: right; font-size: 14px; color: var(--ink-2); line-height: 1.35; }
+  .target b { display: block; font-size: 20px; font-weight: 700; color: var(--ink); }
+
+  /* The run, drawn: width is minutes, height is effort */
+  .shape { display: flex; align-items: flex-end; height: 104px; gap: 3px; }
+  .shape span { display: block; min-width: 0; border-radius: 7px; transform-origin: bottom; animation: grow .45s cubic-bezier(.2,.8,.2,1) backwards; }
+  .seg-warm, .seg-cool, .seg-easy { height: 46%; background: var(--coral-track); }
+  .seg-run { height: 100%; background: var(--coral); }
+  .seg-walk { height: 28%; background: var(--yellow); }
+  @keyframes grow { from { transform: scaleY(.1); } }
+  .parts > :last-child:not(:first-child) { text-align: right; }
+  .parts { display: grid; gap: 10px; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .parts b { display: block; color: var(--ink); font-weight: 650; white-space: nowrap; }
+  .parts .key { display: block; padding-left: 15px; position: relative; }
+  .parts .key::before { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+
+  .btn-primary {
+    width: 100%; height: 60px; border: 0; border-radius: 18px;
+    background: var(--coral); color: #fff; font-size: 20px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    cursor: pointer; transition: background .15s, transform .15s;
+  }
+  .btn-primary:hover { background: var(--coral-deep); }
+  .btn-primary:active { transform: scale(.98); background: var(--coral-deep); }
+  .btn-primary:disabled { cursor: not-allowed; background: var(--coral-tint); color: var(--ink-2); transform: none; }
+  .btn-primary:disabled svg { display: none; }
+  .btn-primary svg { width: 20px; height: 20px; fill: currentColor; }
+  .run-actions { display: flex; justify-content: space-between; margin-top: 6px; }
+
+  .amount, .shape, .parts { transition: opacity .2s; }
+  .today.skipped h2 { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--coral); }
+  .today.skipped .amount, .today.skipped .shape, .today.skipped .parts { opacity: .4; }
+
+  /* Folds */
+  summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: color .15s; }
+  summary::-webkit-details-marker { display: none; }
+  summary .chev { width: 20px; height: 20px; margin-left: auto; flex: none; color: var(--coral-deep); transition: transform .2s; }
+  details[open] > summary .chev { transform: rotate(180deg); }
+  summary:hover { color: var(--coral-deep); }
+  summary:active { opacity: .7; }
+  details[open] > :not(summary) { animation: reveal .22s ease; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+
+  /* Weather sits right above Start: it decides when to go */
+  .weather { margin: 18px 0 14px; font-size: 14px; line-height: 1.45; }
+  .weather .weather-ico { width: 40px; height: 40px; flex: none; }
+  .weather .temp { font-size: 26px; font-weight: 750; letter-spacing: -.02em; }
+  .weather b { font-weight: 650; }
+  .weather .best { display: block; color: var(--ink-2); font-size: 13px; }
+  .weather p { padding: 6px 0 2px; color: var(--ink-2); }
+
+  .numbers { border-top: 1px solid var(--rule); margin-top: 8px; }
+  .numbers summary { min-height: 56px; font-size: 15px; font-weight: 650; }
+  dl { display: grid; gap: 16px; padding: 4px 0 16px; }
+  dt { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 650; }
+  dd { font-size: 14px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+
+  /* Coach */
+  .coach { margin-top: 20px; }
+  .coach blockquote { font-size: 17px; line-height: 1.5; font-weight: 500; }
+  .coach .who { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+
+  /* Week: one full-width band of yellow */
+  .week-band { background: var(--yellow); margin-left: -20px; margin-right: -20px; padding: 26px 20px 24px; }
+  .streak-num { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+  .week-band p { font-size: 14px; color: var(--yellow-ink); font-weight: 500; margin-top: 4px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 20px -4px 18px; }
+  .wd { text-align: center; font-size: 13px; font-weight: 650; min-width: 0; }
+  .wd span { display: block; }
+  .wd i { display: grid; place-items: center; width: 38px; height: 38px; margin: 6px auto; border-radius: 50%; font-style: normal; }
+  .wd em { display: block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--yellow-ink); white-space: nowrap; }
+  .wd svg { width: 18px; height: 18px; }
+  .wd.done i { background: var(--ink); color: var(--yellow); }
+  .wd.today i { background: #fff; box-shadow: 0 0 0 2.5px var(--ink); }
+  .wd.plan i { border: 1.5px dashed var(--yellow-ink); }
+  .week-km { font-size: 15px; color: var(--yellow-ink); font-weight: 500; }
+  .week-km b { font-size: 20px; font-weight: 750; color: var(--ink); letter-spacing: -.01em; }
+
+  /* Challenge */
+  .challenge { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: start; }
+  .ch-count { font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .ch-count small { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-top: 4px; }
+  .challenge .left { font-size: 15px; font-weight: 650; margin: 4px 0 2px; }
+
+  /* Chart */
+  .chart-wrap { position: relative; padding: 4px 0 20px; }
+  .chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis-t { font-size: 10px; fill: var(--ink-2); font-family: inherit; }
+  .chart .day-t { font-size: 11px; fill: var(--ink-2); font-family: inherit; font-weight: 500; }
+  .chart .day-t.now { fill: var(--ink); font-weight: 700; }
+  .chart .val-t { font-size: 11px; fill: var(--ink); font-weight: 700; font-family: inherit; }
+  .chart .target-line { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .chart .bar { fill: var(--coral); }
+  .chart .bar-hit { fill: transparent; cursor: pointer; }
+  .chart .bar-hit:focus { outline: none; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--ink); color: #fff;
+    font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap;
+    transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s;
+  }
+  .tip.show { opacity: 1; }
+
+  /* Badges */
+  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .badge { text-align: center; min-width: 0; }
+  .medal { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; background: var(--yellow); }
+  .medal svg { width: 30px; height: 30px; }
+  .locked .medal { background: none; border: 2px dashed #B9B4C4; color: var(--ink-2); }
+  .locked .medal svg { width: 24px; height: 24px; }
+  .bn { font-size: 13px; font-weight: 650; line-height: 1.25; }
+  .bd { font-size: 12px; color: var(--ink-2); margin-top: 2px; line-height: 1.3; }
+
+  /* Friends */
+  .friend { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .f-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--coral-tint); flex: none; }
+  .f-body { flex: 1; min-width: 0; }
+  .f-line { font-size: 15px; line-height: 1.35; }
+  .f-line b { font-weight: 650; }
+  .f-meta { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+  .kudos { font-size: 14px; margin-left: 0; }
+  .kudos.on svg { fill: var(--coral); stroke: var(--coral); animation: pop .3s ease; }
+  @keyframes pop { 40% { transform: scale(1.35); } }
+
+  /* Things to look up */
+  .rows > * { border-top: 1px solid var(--rule); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 10px 0; }
+  .row b, .rows summary { font-size: 15px; font-weight: 650; }
+  .rows .muted { display: block; font-weight: 400; }
+  .rows summary { min-height: 68px; }
+
+  /* Tab bar */
+  .tabbar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 84px;
+    background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 8px 0;
+    backdrop-filter: blur(8px);
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; color: var(--ink-2); text-decoration: none; height: 100%;
+    justify-content: flex-start; padding-top: 4px; transition: color .15s;
+  }
+  .tab svg { width: 24px; height: 24px; }
+  .tab:hover { color: var(--ink); }
+  .tab:active .tab-ico { transform: scale(.92); }
+  .tab.active { color: var(--coral-deep); }
+  .tab-ico { width: 48px; height: 30px; display: grid; place-items: center; transition: transform .15s; }
+
+  /* Sheet + toast */
+  .scrim {
+    position: absolute; inset: 0; background: rgba(30,27,46,.4); opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .scrim.show { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0;
+    padding: 10px 18px 28px; transform: translateY(100%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s;
+  }
+  .sheet.show { transform: translateY(0); visibility: visible; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--gray-step); margin: 0 auto 14px; }
+  .sheet h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .sheet .muted { margin-bottom: 14px; }
+  .opt {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+    border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 8px;
+    cursor: pointer; font-family: inherit; color: var(--ink); transition: border-color .15s, background .15s;
+  }
+  .opt:hover { border-color: var(--coral); }
+  .opt:focus-visible { border-radius: 16px; }
+  .opt.sel { border-color: var(--coral); background: var(--coral-tint); }
+  .opt .o-t { font-size: 15px; font-weight: 650; }
+  .opt .o-s { font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+  .opt .o-r { margin-left: auto; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .sheet .btn-primary { margin-top: 8px; }
+
+  .toast {
+    position: absolute; left: 18px; right: 18px; bottom: 100px; background: var(--ink); color: #fff;
+    border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 500;
+    opacity: 0; transform: translateY(10px); transition: all .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></symbol>
+</svg>
+<div class="phone" id="app">
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="dots"><span></span></span>
+  </div>
+
+  <main class="scroll">
+
+    <header class="header">
+      <div>
+        <div class="greet">Good morning, Maya</div>
+        <div class="muted">Friday, December 25</div>
+      </div>
+      <div class="avatar" role="img" aria-label="Your profile">MR</div>
+    </header>
+
+    <!-- The one thing: today's run, and starting it -->
+    <section class="today" id="todayCard" aria-labelledby="todayTitle">
+      <h2 id="todayTitle"></h2>
+      <p class="muted">Run 2 of 3 this week</p>
+      <div class="amount">
+        <div class="dur"><b id="durBig"></b>min</div>
+        <div class="target" id="target"></div>
+      </div>
+      <div class="shape" id="bar" role="img"></div>
+      <div class="parts" id="parts"></div>
+
+      <details class="weather">
+        <summary>
+          <svg class="weather-ico" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="19" cy="19" r="9" fill="#FFC83D"/>
+            <g stroke="#FFC83D" stroke-width="2.5" stroke-linecap="round"><path d="M19 4v3M4 19h3M8 8l2 2M30 8l-2 2"/></g>
+            <path d="M18 42h22a7 7 0 0 0 0-14 9 9 0 0 0-17 3 5.5 5.5 0 0 0-5 11z" fill="#fff" stroke="#8A8698" stroke-width="1.6"/>
+          </svg>
+          <span class="temp">8°</span>
+          <span><b>Light rain after 11 AM</b><span class="best">Best window 7:30 – 10:30 AM</span></span>
+          <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </summary>
+        <p>Partly sunny in Mirrorvale. Feels 6°, wind 14 km/h. Dry and calm in the best window.</p>
+      </details>
+
+      <button class="btn-primary" id="startBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+        <span>Start run</span>
+      </button>
+      <div class="run-actions">
+        <button class="link" id="swapBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>
+          <span>Swap run</span>
+        </button>
+        <button class="link" id="skipBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>
+          <span>Skip today</span>
+        </button>
+      </div>
+
+      <details class="numbers">
+        <summary>Heart rate, effort and calories <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <dl id="facts"></dl>
+      </details>
+    </section>
+
+    <section class="coach" aria-label="Coach tip">
+      <blockquote>Keep the walk breaks truly easy. If you can speak in full sentences during the run segments, you're pacing right. Hard means hard, not a sprint.</blockquote>
+      <p class="who">Coach Ines, tip for week 6</p>
+    </section>
+
+    <section class="week-band" aria-labelledby="streakTitle">
+      <h2 class="streak-num" id="streakTitle">4-week streak</h2>
+      <p>3 of 3 runs every week since Nov 27</p>
+      <div class="week" id="weekDots" role="group" aria-label="This week, day by day"></div>
+      <div class="week-km"><b>8.2 km</b> of 15 km goal this week</div>
+    </section>
+
+    <section class="challenge" aria-labelledby="chTitle">
+      <div class="ch-count">3<small>of 4 done</small></div>
+      <div>
+        <h2 id="chTitle">Brook Ridge Week</h2>
+        <p class="left">Hill session by Sunday night</p>
+        <p class="muted">Weekly challenge: 3 runs and 1 hill session. Earns the Ridge Pioneer badge.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="badgeTitle">
+      <div class="head"><h2 id="badgeTitle">Recent badges</h2><button class="link" type="button">All 12</button></div>
+      <div class="badges">
+        <div class="badge">
+          <div class="medal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.2 7 21l5-2.5 5 2.5-1.5-6.8"/></svg></div>
+          <div class="bn">Hill Climber</div><div class="bd">Dec 20</div>
+        </div>
+        <div class="badge">
+          <div class="medal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+          <div class="bn">Early Bird</div><div class="bd">× 3, Dec 22</div>
+        </div>
+        <div class="badge">
+          <div class="medal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+          <div class="bn">Quick Legs</div><div class="bd">Dec 16</div>
+        </div>
+        <div class="badge locked">
+          <div class="medal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="bn">Rain Runner</div><div class="bd">Locked, run in rain</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="friendTitle">
+      <div class="head"><h2 id="friendTitle">Friends</h2><button class="link" type="button">See all</button></div>
+      <div class="friend">
+        <div class="f-av" aria-hidden="true">AK</div>
+        <div class="f-body"><div class="f-line"><b>Amara</b> ran 5.2 km in 31:40</div><div class="f-meta">1 h ago, personal best pace</div></div>
+        <button class="link kudos" type="button" aria-pressed="false" data-kudos><svg fill="none" aria-hidden="true"><use href="#i-heart"/></svg><span>Kudos</span></button>
+      </div>
+      <div class="friend">
+        <div class="f-av" aria-hidden="true">JO</div>
+        <div class="f-body"><div class="f-line"><b>Jonas</b> completed a 12 km long run</div><div class="f-meta">3 h ago, week 9 of their plan</div></div>
+        <button class="link kudos" type="button" aria-pressed="false" data-kudos><svg fill="none" aria-hidden="true"><use href="#i-heart"/></svg><span>Kudos</span></button>
+      </div>
+      <div class="friend">
+        <div class="f-av" aria-hidden="true">PN</div>
+        <div class="f-body"><div class="f-line"><b>Priya</b> unlocked <b>Hill Climber</b></div><div class="f-meta">Yesterday, 4 friends cheered</div></div>
+        <button class="link kudos" type="button" aria-pressed="false" data-kudos><svg fill="none" aria-hidden="true"><use href="#i-heart"/></svg><span>Kudos</span></button>
+      </div>
+    </section>
+
+    <!-- Things to look up -->
+    <section class="rows" aria-label="Plan, shoes, history and words">
+      <div class="row">
+        <div><b>10-week plan</b><span class="muted">Half way through week 6, 13 of 24 runs done</span></div>
+        <button class="link" type="button">View plan</button>
+      </div>
+      <div class="row">
+        <div><b>Aerolith Swift 2</b><span class="muted">Shoes, 412 of 600 km used</span></div>
+        <button class="link" type="button" aria-label="Manage shoes">Manage</button>
+      </div>
+      <details>
+        <summary><span>Last 7 days<span class="muted">11.3 km total</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="chart-wrap">
+          <svg class="chart" id="chart" viewBox="0 0 340 170" role="group" aria-label="Bar chart of daily distance over the last 7 days in kilometres, with a 3 km daily target"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+      </details>
+      <details>
+        <summary><span>New to running?<span class="muted">Interval, pace, streak, weekly challenge</span></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <dl>
+          <div><dt>Interval</dt><dd>A short hard run followed by an easy walk, repeated.</dd></div>
+          <div><dt>Pace</dt><dd>How fast you run, in minutes per kilometre. 6:30 means 6 min 30 s for each km. A bigger number is slower.</dd></div>
+          <div><dt>Streak</dt><dd>How many weeks in a row you finished every planned run. It counts weeks, not days.</dd></div>
+          <div><dt>Weekly challenge</dt><dd>An extra goal for Monday to Sunday, on top of your plan. Finishing it earns a badge.</dd></div>
+        </dl>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- Tab bar -->
+  <nav class="tabbar" aria-label="Main">
+    <a class="tab active" href="#" aria-current="page">
+      <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+      Today
+    </a>
+    <a class="tab" href="#">
+      <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      Plan
+    </a>
+    <a class="tab" href="#">
+      <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span>
+      Log
+    </a>
+    <a class="tab" href="#">
+      <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.7c1.4.8 2.2 2.6 2.5 5.3"/></svg></span>
+      Friends
+    </a>
+    <a class="tab" href="#">
+      <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span>
+      Profile
+    </a>
+  </nav>
+
+  <!-- Swap sheet -->
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab"></div>
+    <h3 id="sheetTitle">Swap today's run</h3>
+    <p class="muted">Same weekly load. Pick what fits your day.</p>
+    <div id="opts"></div>
+    <button class="btn-primary" id="confirmSwap" type="button">Use this run</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+(function () {
+  const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+  // ---- Week: status of every day ----
+  const week = [
+    { d: "Mon", s: "done" }, { d: "Tue", s: "done" }, { d: "Wed", s: "done" },
+    { d: "Thu", s: "rest" }, { d: "Fri", s: "today" }, { d: "Sat", s: "plan" }, { d: "Sun", s: "plan" }
+  ];
+  const label = { done: "Done", rest: "Rest", today: "Today", plan: "To do" };
+  const mark = { done: check, rest: "–", today: "", plan: "" };
+  document.getElementById("weekDots").innerHTML = week.map(x =>
+    `<div class="wd ${x.s}"><span>${x.d}</span><i aria-hidden="true">${mark[x.s]}</i><em>${label[x.s]}</em></div>`
+  ).join("");
+
+  // ---- Chart: last 7 days (km) ----
+  const days = [
+    { d: "Sat", date: "Dec 19", km: 3.1 },
+    { d: "Sun", date: "Dec 20", km: 0 },
+    { d: "Mon", date: "Dec 21", km: 2.4 },
+    { d: "Tue", date: "Dec 22", km: 4.0 },
+    { d: "Wed", date: "Dec 23", km: 1.8 },
+    { d: "Thu", date: "Dec 24", km: 0 },
+    { d: "Fri", date: "Dec 25", km: 0, today: true }
+  ];
+  const TARGET = 3, MAX = 5;
+  const W = 340, H = 170, padL = 26, padT = 14, padB = 24;
+  const ph = H - padT - padB;
+  const y = v => padT + ph * (1 - v / MAX);
+  const band = (W - padL) / days.length;
+  const barW = 22;
+  const svg = document.getElementById("chart");
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  // gridlines + axis ticks (recessive)
+  [0, 2, 4].forEach(v => {
+    svg.appendChild(el("line", { x1: padL, x2: W, y1: y(v), y2: y(v), class: "grid" }));
+    svg.appendChild(el("text", { x: padL - 6, y: y(v) + 3.5, "text-anchor": "end", class: "axis-t" }, v + " km"));
+  });
+  // target line (dashed, secondary ink, named at its end)
+  svg.appendChild(el("line", { x1: padL, x2: W, y1: y(TARGET), y2: y(TARGET), class: "target-line" }));
+  svg.appendChild(el("text", { x: W, y: y(TARGET) - 5, "text-anchor": "end", class: "axis-t" }, "Target 3 km"));
+
+  const peak = Math.max(...days.map(d => d.km));
+  days.forEach((d, i) => {
+    const cx = padL + i * band + band / 2;
+    const x = cx - barW / 2;
+    const base = y(0);
+    const top = y(d.km);
+    const h = base - top;
+    if (d.km > 0) {
+      // 4px rounded data-end (top), square at the baseline
+      const r = Math.min(4, h);
+      const path = `M${x},${base} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${base} Z`;
+      svg.appendChild(el("path", { d: path, class: "bar", "data-i": i }));
+    } else {
+      // zero day: a hairline stub so the empty day still reads as a day
+      svg.appendChild(el("line", { x1: x, x2: x + barW, y1: base - 1, y2: base - 1, stroke: "#CFCBD6", "stroke-width": 2, "stroke-linecap": "round" }));
+    }
+    // hit target larger than the mark
+    const hit = el("rect", { x: cx - band / 2, y: padT, width: band, height: ph + padB, class: "bar-hit", tabindex: 0, "data-i": i, "aria-label": `${d.d} ${d.date}: ${d.km.toFixed(1)} km` });
+    svg.appendChild(hit);
+    // one value label: the peak only
+    if (d.km === peak) {
+      svg.appendChild(el("text", { x: cx, y: top - 6, "text-anchor": "middle", class: "val-t" }, d.km.toFixed(1)));
+    }
+    if (d.today) {
+      svg.appendChild(el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "day-t now" }, "Today"));
+    } else {
+      svg.appendChild(el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "day-t" }, d.d));
+    }
+  });
+
+  // tooltip on hover/focus
+  const tip = document.getElementById("tip");
+  const wrap = svg.parentElement;
+  function showTip(i) {
+    const d = days[i];
+    tip.textContent = `${d.d} ${d.date} · ${d.km.toFixed(1)} km`;
+    const rect = svg.getBoundingClientRect();
+    const wr = wrap.getBoundingClientRect();
+    const cx = padL + i * band + band / 2;
+    const left = (cx / W) * rect.width + (rect.left - wr.left);
+    const top = (y(d.km) / H) * rect.height + (rect.top - wr.top) - 8;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(Math.max(left, half), wr.width - half) + "px";
+    tip.style.top = top + "px";
+    tip.classList.add("show");
+  }
+  svg.querySelectorAll(".bar-hit").forEach(h => {
+    const i = +h.dataset.i;
+    h.addEventListener("pointerenter", () => showTip(i));
+    h.addEventListener("focus", () => showTip(i));
+    h.addEventListener("pointerleave", () => tip.classList.remove("show"));
+    h.addEventListener("blur", () => tip.classList.remove("show"));
+  });
+
+  // ---- Toast ----
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  // ---- Runs: one data set drives the run and the swap sheet ----
+  // segs: [type, minutes]; zone: heart rate zone; rpe: effort 1–10
+  // parts: [minutes wide, name, lines], where a line is text or [colour, text]
+  const RUN = "var(--coral)", WALK = "var(--yellow)";
+  const warm = [5, "Warm-up", ["5 min", "easy"]], cool = [5, "Cool-down", ["5 min", "easy"]];
+  const options = [
+    { t: "Ladder intervals", s: "Current plan · 30 min", r: "4.6 km", min: 30, kcal: 330, zone: 3, bpm: "140–155 bpm", rpe: 6,
+      segs: [["warm",5],["run",4],["walk",1],["run",4],["walk",1],["run",4],["walk",1],["run",4],["walk",1],["cool",5]],
+      parts: [warm, [20, "4 intervals", [[RUN, "4 min run, hard but steady"], [WALK, "1 min walk, recovery"]]], cool],
+      pace: "6:30–7:00 per km", on: "on runs" },
+    { t: "Easy aerobic run", s: "Conversational pace · 35 min", r: "4.8 km", min: 35, kcal: 320, zone: 2, bpm: "120–140 bpm", rpe: 4,
+      segs: [["warm",5],["easy",25],["cool",5]],
+      parts: [warm, [25, "Main run", ["25 min steady, can talk"]], cool],
+      pace: "7:00–7:30 per km" },
+    { t: "Hill repeats", s: "6 × 60 s uphill · 28 min", r: "3.9 km", min: 28, kcal: 340, zone: 4, bpm: "155–170 bpm", rpe: 7,
+      segs: [["warm",5],["run",1],["walk",2],["run",1],["walk",2],["run",1],["walk",2],["run",1],["walk",2],["run",1],["walk",2],["run",1],["walk",2],["cool",5]],
+      parts: [warm, [18, "6 hill repeats", [[RUN, "1 min uphill, hard"], [WALK, "2 min walk down, recovery"]]], cool],
+      pace: "Go by effort", on: "on hills" },
+    { t: "Cross-train", s: "Bike or swim · 40 min", r: "No km", min: 40, kcal: 280, zone: 2, bpm: "120–135 bpm", rpe: 4,
+      segs: [["easy",40]],
+      parts: [[40, "Session", ["40 min at easy effort"]]],
+      pace: null }
+  ];
+  let picked = 0;
+  let current = options[0];
+
+  const card = document.getElementById("todayCard");
+  const facts = document.getElementById("facts");
+  const bar = document.getElementById("bar");
+  const parts = document.getElementById("parts");
+
+  function renderRun(o) {
+    document.getElementById("todayTitle").textContent = o.t;
+    document.getElementById("durBig").textContent = o.min;
+    document.getElementById("target").innerHTML = o.pace
+      ? `<b>${o.r}</b>${o.pace}${o.on ? `<br>${o.on}` : ""}`
+      : "Bike or swim";
+    bar.innerHTML = o.segs.map(([k, m], i) => `<span class="seg-${k}" style="flex:${m};animation-delay:${i * 25}ms"></span>`).join("");
+    bar.setAttribute("aria-label", `Run structure for ${o.t}, ${o.min} minutes`);
+    parts.style.gridTemplateColumns = o.parts.map(p => `minmax(max-content, ${p[0]}fr)`).join(" ");
+    parts.innerHTML = o.parts.map(([, name, lines]) => `<div><b>${name}</b>${lines.map(l =>
+      Array.isArray(l) ? `<span class="key" style="--c:${l[0]}">${l[1]}</span>` : `<div>${l}</div>`).join("")}</div>`).join("");
+    facts.innerHTML = `
+      <div><dt><span>Heart rate</span><span>Zone ${o.zone}, ${o.bpm}</span></dt><dd>A zone is a band of heartbeats per minute (bpm) that matches effort. Zone 2 is easy and you can talk, Zone 3 is steady, Zone 4 is hard.</dd></div>
+      <div><dt><span>Effort</span><span>RPE ${o.rpe}</span></dt><dd>Rate of perceived effort, from 1 (very easy) to 10 (all out). RPE 6 feels somewhat hard.</dd></div>
+      <div><dt><span>Calories</span><span>${o.kcal} kcal (est.)</span></dt><dd>A rough guess at energy burned, based on distance, time and body weight.</dd></div>`;
+  }
+  renderRun(current);
+
+  // ---- Start ----
+  document.getElementById("startBtn").addEventListener("click", () => {
+    say("Starting… GPS locked. Warm-up begins now.");
+  });
+
+  // ---- Skip ----
+  const skipBtn = document.getElementById("skipBtn");
+  const startBtn = document.getElementById("startBtn");
+  let skipped = false;
+  skipBtn.addEventListener("click", () => {
+    skipped = !skipped;
+    card.classList.toggle("skipped", skipped);
+    startBtn.disabled = skipped;
+    startBtn.querySelector("span").textContent = skipped ? "Today is skipped" : "Start run";
+    skipBtn.querySelector("span").textContent = skipped ? "Undo skip" : "Skip today";
+    say(skipped ? "Skipped. Tomorrow's easy run stays on the plan." : "Skip undone. Today's run is back.");
+  });
+
+  // ---- Swap sheet ----
+  const opts = document.getElementById("opts");
+  function renderOpts() {
+    opts.innerHTML = options.map((o, i) =>
+      `<button class="opt ${i === picked ? "sel" : ""}" data-i="${i}" aria-pressed="${i === picked}" type="button">
+         <div><div class="o-t">${o.t}</div><div class="o-s">${o.s}</div></div>
+         <span class="o-r">${o.r}</span>
+       </button>`).join("");
+  }
+  renderOpts();
+  opts.addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (!b) return;
+    picked = +b.dataset.i;
+    renderOpts();
+    opts.children[picked].focus({ preventScroll: true });
+  });
+  const swapBtn = document.getElementById("swapBtn");
+  const sheet = document.getElementById("sheet");
+  const scrim = document.getElementById("scrim");
+  function openSheet() {
+    picked = options.indexOf(current);
+    renderOpts();
+    sheet.classList.add("show");
+    scrim.classList.add("show");
+    opts.children[picked].focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    sheet.classList.remove("show");
+    scrim.classList.remove("show");
+    swapBtn.focus({ preventScroll: true });
+  }
+  swapBtn.addEventListener("click", openSheet);
+  scrim.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && sheet.classList.contains("show")) closeSheet();
+  });
+  document.getElementById("confirmSwap").addEventListener("click", () => {
+    current = options[picked];
+    renderRun(current);
+    closeSheet();
+    say(`Swapped to ${current.t.toLowerCase()}.`);
+  });
+
+  // ---- Kudos ----
+  document.querySelectorAll("[data-kudos]").forEach(b => {
+    b.addEventListener("click", () => {
+      const on = b.classList.toggle("on");
+      b.setAttribute("aria-pressed", on);
+      b.querySelector("span").textContent = on ? "Cheered" : "Kudos";
+    });
+  });
+})();
+</script>
+</body>
+</html>

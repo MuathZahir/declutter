@@ -1,0 +1,525 @@
+[
+ {
+  "screen": "backups",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "before": {
+   "words": 890,
+   "boxes": 36,
+   "inner": 20,
+   "depth": 3,
+   "controls": 38,
+   "textSizes": 11,
+   "height": 2717
+  },
+  "plain": {
+   "words": 620,
+   "boxes": 15,
+   "inner": 4,
+   "depth": 2,
+   "controls": 38,
+   "textSizes": 9,
+   "height": 1980,
+   "seconds": 208,
+   "usd": 1.202941
+  },
+  "skill": {
+   "words": 535,
+   "boxes": 4,
+   "inner": 0,
+   "depth": 1,
+   "controls": 36,
+   "textSizes": 10,
+   "height": 1674,
+   "seconds": 219,
+   "usd": 1.3031152000000001
+  },
+  "audit": {
+   "facts_in_original": 224,
+   "actions_in_original": 49,
+   "A_gone": [
+    "Warning that a backup you have never restored is untested",
+    "Advice to test-restore a small server to the alternate server once a month"
+   ],
+   "B_gone": [],
+   "A_behind_a_click": [],
+   "B_behind_a_click": [
+    "\"Show 6 earlier events\" fold in Recent activity: crm-01 completed 03:10, mail-relay-01 retention warning, file-share-01 and erp-prod-01 failures, run started 00:30 (scheduled nightly job), wiki-01 test restore of 22 Dec; also the \"View all activity\" button",
+    "\"Restore…\" dialog: server, restore point and destination choices, overwrite and sandbox notes, Preview files, Start restore, separate-queue note, monthly test-restore advice and last test result"
+   ],
+   "A_new_or_wrong": [],
+   "B_new_or_wrong": []
+  }
+ },
+ {
+  "screen": "kiln",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "before": {
+   "words": 954,
+   "boxes": 20,
+   "inner": 8,
+   "depth": 2,
+   "controls": 22,
+   "textSizes": 11,
+   "height": 2319
+  },
+  "plain": {
+   "words": 661,
+   "boxes": 11,
+   "inner": 1,
+   "depth": 2,
+   "controls": 22,
+   "textSizes": 9,
+   "height": 1751,
+   "seconds": 270,
+   "usd": 1.4702678000000002
+  },
+  "skill": {
+   "words": 518,
+   "boxes": 3,
+   "inner": 1,
+   "depth": 2,
+   "controls": 22,
+   "textSizes": 11,
+   "height": 1685,
+   "seconds": 369,
+   "usd": 1.9568041999999999
+  },
+  "audit": {
+   "facts_in_original": 166,
+   "actions_in_original": 22,
+   "A_gone": [
+    "Programs count (14) in the navigation",
+    "Tern cooling progress (bar at 58%)",
+    "Queue rule: check the note on each firing before its load day"
+   ],
+   "B_gone": [
+    "Queue rule: check the note on each firing before its load day"
+   ],
+   "A_behind_a_click": [],
+   "B_behind_a_click": [
+    "'All 7 segments' fold: name, time range and status of each program segment (names also on chart hover)",
+    "Gorse kiln fold: Electric, 2.1 m³, controller Kilnhand Gorse-A, reading from TC1",
+    "Tern kiln fold: Gas, 1.5 m³, program Bisque 04 overnight, started 19:20 on 24 Dec, cooling 58% done",
+    "Wren kiln fold: Electric test, 0.2 m³, last firing Mon 21 Dec, glaze tests Cone 6",
+    "'Electric per day, per kiln, and tariff' fold: 14-day daily use bars, Gorse 1,411 kWh, Wren 212 kWh, tariff 0.31 / kWh",
+    "Hold button tooltip (hover, not click): Hold keeps the kiln at its current temperature",
+    "Skip and Stop dialogs: that each asks you to confirm is only seen after pressing the button"
+   ],
+   "A_new_or_wrong": [],
+   "B_new_or_wrong": []
+  }
+ },
+ {
+  "screen": "payroll",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "before": {
+   "words": 847,
+   "boxes": 26,
+   "inner": 12,
+   "depth": 2,
+   "controls": 18,
+   "textSizes": 11,
+   "height": 2618
+  },
+  "plain": {
+   "words": 459,
+   "boxes": 10,
+   "inner": 1,
+   "depth": 2,
+   "controls": 14,
+   "textSizes": 8,
+   "height": 1511,
+   "seconds": 221,
+   "usd": 1.3141384
+  },
+  "skill": {
+   "words": 447,
+   "boxes": 6,
+   "inner": 3,
+   "depth": 2,
+   "controls": 15,
+   "textSizes": 8,
+   "height": 1579,
+   "seconds": 346,
+   "usd": 1.8695576
+  },
+  "audit": {
+   "facts_in_original": 141,
+   "actions_in_original": 20,
+   "A_gone": [
+    "Net pay is \"paid to 9 bank accounts\"",
+    "Taxes are remitted to the tax office (the recipient is not named)",
+    "Taxes include employer as well as employee social contributions (now only \"social contributions\")"
+   ],
+   "B_gone": [
+    "Taxes include employer as well as employee social contributions (now only \"social contributions\")"
+   ],
+   "A_behind_a_click": [],
+   "B_behind_a_click": [
+    "\"Step 3 of 5: Clear warnings\" pop-over: the other four steps and all step statuses (timesheets synced, 9 of 9 reviewed, owner sign-off waiting, pay & file waiting), plus bank file sent 31 Dec",
+    "\"Run ID and last approval\" pop-over: run ID PR-2026-12, prepared by Dana Whitfield, November run approved by Marcus Doyle, Owner, 28 Nov, 15:12"
+   ],
+   "A_new_or_wrong": [],
+   "B_new_or_wrong": [
+    "Changed: the split bar is now drawn against the $86,410.22 bank balance, with the unspent part as a pale end, instead of against the run total",
+    "Added: \"2 warnings open\" in the bottom bar is a link that jumps to the warnings",
+    "Added: \"No employee matches that name\" message when a search finds nobody"
+   ]
+  }
+ },
+ {
+  "screen": "podcast",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "before": {
+   "words": 1246,
+   "boxes": 50,
+   "inner": 31,
+   "depth": 3,
+   "controls": 44,
+   "textSizes": 10,
+   "height": 5825
+  },
+  "plain": {
+   "words": 863,
+   "boxes": 16,
+   "inner": 4,
+   "depth": 2,
+   "controls": 42,
+   "textSizes": 9,
+   "height": 4702,
+   "seconds": 234,
+   "usd": 1.2912317999999998
+  },
+  "skill": {
+   "words": 706,
+   "boxes": 11,
+   "inner": 0,
+   "depth": 1,
+   "controls": 47,
+   "textSizes": 11,
+   "height": 4210,
+   "seconds": 278,
+   "usd": 1.3858584
+  },
+  "audit": {
+   "facts_in_original": 178,
+   "actions_in_original": 84,
+   "A_gone": [
+    "Extra storage invoice line (0, $0.00)",
+    "Explanation that a digest groups non-urgent emails into one message",
+    "Custom domain's CNAME must point to the show page (A only says it needs a CNAME record)",
+    "Advice to resend Pilar's invite if it has not arrived",
+    "Support the Ledger button appears on the show page (location dropped)",
+    "Wrenfield's rejection message saying the cover art is 1,400 px wide (it contradicted the 1,200 px copy in the original)"
+   ],
+   "B_gone": [
+    "Explanation that a digest groups non-urgent emails into one message",
+    "Note that ticking a checklist item does not change the show",
+    "Directories and apps pull the RSS feed automatically",
+    "Description is shown in directories and on the show page",
+    "Show type meaning: stand-alone (Episodic) or heard in order (Serial)",
+    "Listener comments appear on the show page (location dropped)",
+    "Storage counts audio and transcripts (only original masters are mentioned)",
+    "Wrenfield's rejection message saying the cover art is 1,400 px wide (it contradicted the 1,200 px copy in the original)"
+   ],
+   "A_behind_a_click": [],
+   "B_behind_a_click": [
+    "Cover tips fold: square image, title in the middle, large text away from the edges, apps show it small with rounded corners",
+    "Feed health fold: last fetched 4 min ago, validation passed, Podcast 2.0 compatible, HTTPS certificate valid, 84 items, 186 KB, 15 min cache",
+    "Directory websites and start dates fold: four directory web addresses and the three live-since dates",
+    "What each role can change fold: permissions of Owner, Admin, Editor, Producer and Finance"
+   ],
+   "A_new_or_wrong": [
+    "Title counter reads 15 / 80 and description counter 216 / 1,200: corrects the original's wrong 16 and 214, not an error"
+   ],
+   "B_new_or_wrong": [
+    "Added a Resend button for Pilar's invite (the original only advised resending)",
+    "Added bars comparing listeners per directory",
+    "Added dependency: pre-roll, mid-roll and first-5-minutes switches are nested under Dynamic ad insertion and dim when it is off",
+    "Last saved 9:14 AM vanishes once anything is edited, and is replaced by 'All changes saved' after saving with no time (the original footer always shows it)",
+    "Sync status reworded: 'All changes synced' is not shown on load, and after saving it says 'saved', not 'synced'",
+    "Title counter reads 15 / 80 and description counter 216 / 1,200: corrects the original's wrong 16 and 214, not an error"
+   ]
+  }
+ },
+ {
+  "screen": "ferry",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "before": {
+   "words": 534,
+   "boxes": 20,
+   "inner": 9,
+   "depth": 3,
+   "controls": 15,
+   "textSizes": 14,
+   "height": 3782
+  },
+  "plain": {
+   "words": 298,
+   "boxes": 11,
+   "inner": 2,
+   "depth": 2,
+   "controls": 15,
+   "textSizes": 11,
+   "height": 2689,
+   "seconds": 200,
+   "usd": 1.0860261999999998
+  },
+  "skill": {
+   "words": 179,
+   "boxes": 3,
+   "inner": 0,
+   "depth": 1,
+   "controls": 11,
+   "textSizes": 14,
+   "height": 1785,
+   "seconds": 279,
+   "usd": 1.445751
+  },
+  "audit": {
+   "facts_in_original": 69,
+   "actions_in_original": 15,
+   "A_gone": [
+    "Why to arrive early: time to park, collect the boarding pass and reach gate B4",
+    "Maren Holst is the lead passenger on today's crossing",
+    "29 Dec booking: passenger is Maren Holst, confirmed (no passenger is shown)",
+    "2 Jan booking: Maren Holst is on it and confirmed (only '2 foot passengers' and Ines Ravel are shown)"
+   ],
+   "B_gone": [
+    "Why to arrive early: time to park, collect the boarding pass and reach gate B4"
+   ],
+   "A_behind_a_click": [],
+   "B_behind_a_click": [
+    "'Show boarding pass' sheet: pass code, passenger Maren Holst (lead), pass valid, seat Lounge 2, class Standard, year of travel (2026)",
+    "'Your car' fold: silver estate car, length 4.8 m, height 1.6 m, no roof box",
+    "'Sea' forecast fold: 6-hour wave height chart, swell easing by midday, light chop, mild motion in first half hour, sickness tablets at Lounge 2 counter",
+    "29 Dec trip fold: ref TW-7H2N41, booking confirmed, MV Lark Reach, passenger Maren Holst confirmed, estate car reserved",
+    "2 Jan trip fold: ref TW-2B9C06, booking confirmed, MV Thorn Light, Maren Holst confirmed, foot passengers with no vehicle",
+    "'Latest receipts' fold: café £14.50, car space upgrade £22.00, change fee waived −£6.80 (with dates and places/refs), and the all-receipts link",
+    "'Help' fold: buttons for Refunds and changes, Accessibility assistance, Lost boarding pass, plus the fresh code at any gate kiosk note"
+   ],
+   "B_new_or_wrong": [
+    "Added: tide graphic with a buoy on a two-hour scale showing time left until boarding closes (consistent with the countdown)",
+    "Changed: vehicle 'Details' is no longer a link; it only opens a fold with the car type and size already shown in the original"
+   ],
+   "A_new_or_wrong": []
+  }
+ },
+ {
+  "screen": "run",
+  "votes": [
+   [
+    "plain",
+    "skill",
+    "plain",
+    "a little"
+   ],
+   [
+    "plain",
+    "skill",
+    "skill",
+    "a little"
+   ]
+  ],
+  "before": {
+   "words": 557,
+   "boxes": 24,
+   "inner": 10,
+   "depth": 2,
+   "controls": 20,
+   "textSizes": 14,
+   "height": 844
+  },
+  "plain": {
+   "words": 329,
+   "boxes": 8,
+   "inner": 0,
+   "depth": 1,
+   "controls": 20,
+   "textSizes": 9,
+   "height": 844,
+   "seconds": 239,
+   "usd": 1.250593
+  },
+  "skill": {
+   "words": 272,
+   "boxes": 6,
+   "inner": 0,
+   "depth": 1,
+   "controls": 15,
+   "textSizes": 12,
+   "height": 844,
+   "seconds": 393,
+   "usd": 1.9409602000000001
+  },
+  "audit": {
+   "facts_in_original": 114,
+   "actions_in_original": 22,
+   "A_gone": [
+    "Weather: \"Partly sunny\" (wording gone; only an unlabelled sun-and-cloud icon hints at it)",
+    "Coach tip: that it is the tip for week 6"
+   ],
+   "B_gone": [],
+   "A_behind_a_click": [
+    "Fold \"Heart rate, effort, calories\": Zone 3, 140–155 bpm, RPE 6, 330 kcal (est.)",
+    "Fold \"New to running? Key words\": all 7 definitions (interval, pace, streak, heart rate zone, calories, RPE, weekly challenge)",
+    "Fold \"Last 7 days: 11.3 km\": daily distance chart, per-day values and 3 km daily target (the total stays visible)"
+   ],
+   "B_behind_a_click": [
+    "Weather fold: partly sunny, Mirrorvale, feels 6°, wind 14 km/h, dry and calm (8°, rain after 11 AM and best window stay visible)",
+    "Fold \"Heart rate, effort and calories\": Zone 3, 140–155 bpm, RPE 6, 330 kcal (est.), plus the definitions of zone, RPE and calories",
+    "Fold \"Last 7 days\": daily distance chart, per-day values and 3 km daily target (11.3 km total stays visible)",
+    "Fold \"New to running?\": definitions of interval, pace, streak and weekly challenge"
+   ],
+   "A_new_or_wrong": [],
+   "B_new_or_wrong": [
+    "Run structure bar now uses height for effort (run 100%, easy 46%, walk 28%), a ranking the original does not state",
+    "Start button reads \"Today is skipped\" after skipping (new status text)",
+    "Hill repeats option: \"hard\" added to the uphill step"
+   ]
+  }
+ },
+ {
+  "screen": "hive",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "a little"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "a little"
+   ]
+  ],
+  "plain": {
+   "words": 167,
+   "boxes": 5,
+   "inner": 0,
+   "depth": 1,
+   "controls": 7,
+   "textSizes": 12,
+   "height": 1715,
+   "seconds": 207,
+   "usd": 0.8785515999999999
+  },
+  "skill": {
+   "words": 148,
+   "boxes": 1,
+   "inner": 0,
+   "depth": 1,
+   "controls": 10,
+   "textSizes": 9,
+   "height": 1795,
+   "seconds": 293,
+   "usd": 1.0992033999999997
+  }
+ },
+ {
+  "screen": "cues",
+  "votes": [
+   [
+    "skill",
+    "skill",
+    "skill",
+    "a little"
+   ],
+   [
+    "skill",
+    "skill",
+    "skill",
+    "clearly"
+   ]
+  ],
+  "plain": {
+   "words": 302,
+   "boxes": 1,
+   "inner": 0,
+   "depth": 1,
+   "controls": 11,
+   "textSizes": 10,
+   "height": 1145,
+   "seconds": 152,
+   "usd": 0.6602918000000001
+  },
+  "skill": {
+   "words": 246,
+   "boxes": 0,
+   "inner": 0,
+   "depth": 0,
+   "controls": 17,
+   "textSizes": 10,
+   "height": 860,
+   "seconds": 230,
+   "usd": 0.8544409999999998
+  }
+ }
+]

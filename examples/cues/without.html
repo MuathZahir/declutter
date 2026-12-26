@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live show: The Salt Orchard | Cueline</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0e1110; --panel:#191e1c; --control:#29302d; --control-hover:#343d39; --line:#262d2a;
+  --text:#e8edea; --soft:#a3aea8; --green:#45d483; --green-hover:#62e098; --on-green:#062113; --amber:#f2b84b;
+  --script:Charter,"Iowan Old Style","Source Serif 4",Georgia,"Liberation Serif",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:8px;background:var(--control);cursor:pointer;font-weight:600}
+button:hover{background:var(--control-hover)}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.soft{color:var(--soft)}
+.warn{color:var(--amber)}
+
+header .wrap{display:flex;align-items:center;height:64px;gap:40px}
+.brand{font-size:19px;font-weight:700}
+nav{display:flex;gap:4px}
+nav a{color:var(--soft);text-decoration:none;padding:8px 12px;border-radius:8px}
+nav a:hover{color:var(--text);background:var(--panel)}
+nav a[aria-current]{color:var(--green);font-weight:600}
+.show{margin-left:auto;text-align:right}
+.show h1{display:inline;font-size:15px;font-weight:600}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 332px;column-gap:40px;padding-top:8px!important}
+
+/* Cue stack: numbers share one column from fired, through next, to coming up */
+.row,.next{display:grid;grid-template-columns:104px minmax(0,1fr)}
+.row{padding:0 24px;height:44px;align-items:center}
+.row>div{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:16px;align-items:center}
+.row b{font-size:20px;font-weight:600}
+.row p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fired{color:var(--soft)}
+.next{grid-template-columns:104px minmax(0,1fr) 200px;background:var(--panel);border-radius:14px;padding:24px;margin:8px 0;min-height:372px}
+.num{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.what{padding-right:32px;display:flex;flex-direction:column}
+.meta{display:flex;gap:16px;align-items:baseline}
+.meta strong{font-size:20px;font-weight:600}
+.instruction{font-size:29px;line-height:1.24;font-weight:600;margin-top:6px;min-height:108px;text-wrap:pretty}
+.script{font:18px/1.5 var(--script);margin-top:auto;padding-top:18px;border-top:1px solid #303835}
+.script p+p{margin-top:8px}
+.script .who{font-weight:700;margin-right:8px}
+.script mark{background:var(--green);color:var(--on-green);padding:1px 5px;border-radius:3px;font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.act{display:flex;flex-direction:column;gap:12px}
+#go{flex:1;background:var(--green);color:var(--on-green);font-size:60px;font-weight:800;border-radius:12px}
+#go:hover{background:var(--green-hover)}
+#go:active{background:#2fb76b}
+#go:disabled{background:var(--control);color:var(--soft)}
+.act div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.act div button{height:52px;font-size:16px}
+#hold[aria-pressed=true]{background:var(--amber);color:#2a1c00}
+
+aside section+section{margin-top:28px}
+h2{font-size:16px;font-weight:600}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.times b{display:block;font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+aside li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+aside h2{margin-bottom:8px}
+.split{display:flex;justify-content:space-between}
+.split .soft{font-weight:400;font-size:15px}
+aside li button{height:40px;padding:0 14px;font-size:14px}
+aside li strong{font-weight:600}
+.dept em{font-style:normal}
+.dept p{grid-column:1}
+
+.lower{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:40px;margin-top:36px;padding:28px 0 48px;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{text-align:left;font-weight:400;color:var(--soft);font-size:14px}
+th,td{padding:8px 16px 8px 0}
+td{border-top:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:24px;width:128px}
+td:nth-child(2){width:64px;font-weight:600}
+td:nth-child(3){width:112px}
+.lower h2.log{padding-left:24px}
+.notes li{padding:10px 0;border-top:1px solid var(--line)}
+.notes ul{margin-top:10px}
+form{display:flex;gap:8px;margin-top:8px}
+input{flex:1;min-width:0;height:44px;padding:0 12px;background:var(--panel);border:1px solid #66736c;border-radius:8px}
+input::placeholder{color:var(--soft);opacity:1}
+form button{padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Cueline</div>
+  <nav aria-label="Main">
+    <a href="#live" aria-current="page">Live show</a>
+    <a href="#cues">Cue list</a>
+    <a href="#script">Script</a>
+    <a href="#calls">Calls</a>
+    <a href="#report">Show report</a>
+  </nav>
+  <div class="show"><h1>The Salt Orchard</h1> <span class="soft">Act one, performance 14</span></div>
+</div></header>
+
+<main class="wrap">
+  <div>
+    <h2 class="sr">Cues</h2>
+    <ol id="before" aria-label="Just fired"></ol>
+    <section class="next" aria-label="Next cue">
+      <div class="num" id="num"></div>
+      <div class="what">
+        <div class="meta"><strong id="dept"></strong><span class="soft" id="state" role="status"></span></div>
+        <p class="instruction" id="instruction"></p>
+        <div class="script" id="script"></div>
+      </div>
+      <div class="act">
+        <button id="go" title="Fire this cue (G)" aria-keyshortcuts="g">GO</button>
+        <div>
+          <button id="back" title="Step back one cue (B)" aria-keyshortcuts="b">Back</button>
+          <button id="hold" title="Hold the show (H)" aria-keyshortcuts="h" aria-pressed="false">Hold</button>
+        </div>
+      </div>
+    </section>
+    <ol id="after" aria-label="Coming up"></ol>
+  </div>
+
+  <aside>
+    <section class="times" aria-label="Times">
+      <div><span class="soft">Running</span><b id="running"></b><span class="soft">Up at 19:32</span></div>
+      <div><span class="soft">To interval</span><b id="interval"></b><span class="soft" id="due"></span></div>
+    </section>
+    <section><h2>Departments</h2><ul id="depts"></ul></section>
+    <section><h2 class="split">Actor calls <span class="soft">Now <span id="now"></span></span></h2><ul id="calls"></ul></section>
+  </aside>
+
+  <div class="lower">
+    <section>
+      <h2 class="log">Latest fired</h2>
+      <table><thead><tr><th>Time</th><th>Cue</th><th>Department</th><th>Instruction</th></tr></thead><tbody id="log"></tbody></table>
+    </section>
+    <section class="notes">
+      <h2>Notes for tonight</h2>
+      <ul id="notes">
+        <li>Ilse Varrow is on as Ines. Her entrance on page 40 is from stage left, not right.</li>
+        <li>The kitchen door is sticking. Crew will hold it from behind for the rest of scene 4.</li>
+        <li>Table has a loose leg. Carry it off, don’t drag it.</li>
+        <li>Front of house wants a 20 minute interval, not 15.</li>
+      </ul>
+      <form id="add"><label class="sr" for="note">New note</label><input id="note" placeholder="Add a note" autocomplete="off"><button>Add</button></form>
+    </section>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// script lines: [speaker, text]; [[ ]] marks the cue word
+const cues=[
+ {n:39,d:'Lights',p:33,t:'Kitchen lamp to half, window to dusk',s:[['Ines','It’s nearly out, you know.'],['Maren','Leave it. It’ll burn down [[on its own]].']]},
+ {n:40,d:'Sound',p:33,t:'Wind, low, from upstage',s:[['Ines','And then what will you read by?'],['Maren','I know [[how it ends]].']]},
+ {n:41,d:'Stage crew',p:34,t:'Strike the bench, stage left',s:[['Maren','Up you get. Bring the [[blanket in]].'],['','Ines gathers the blanket and goes.']]},
+ {n:42,d:'Fly',p:34,t:'Orchard cloth out, slow',s:[['Maren','Forty-one trees. I had them all [[by name]].'],['','She watches the dark a moment longer.']]},
+ {n:43,d:'Lights',p:35,t:'Scene 4 state: kitchen, night',s:[['','Maren crosses to the table [[and sits]].'],['Maren','Well. Come in or go out.']]},
+ {n:44,d:'Sound',p:36,t:'Gate bangs twice, off right',s:[['Tobiah','Nobody’s been up that path [[since March]].'],['Maren','Then who was that?']]},
+ {n:45,d:'Lights',p:37,t:'Lightning, far off, window only',s:[['Maren','It’s only weather. It always [[comes in]] from there.'],['Tobiah','You used to be frightened of it.']]},
+ {n:46,d:'Lights',p:38,t:'Kitchen lamp out on the snap. Moonlight stays, window only.',s:[['Tobiah','You’ve counted every tree and you still won’t say which one.'],['Maren','You’d cut it down tonight. Go to bed. I’ll see to [[the lamp]].']]},
+ {n:47,d:'Sound',p:38,t:'Wind cuts dead. Four seconds of silence.',s:[['','She turns the lamp down. Tobiah [[has not moved]].'],['Tobiah','Listen. It’s stopped.']]},
+ {n:48,d:'Fly',p:39,t:'Orchard cloth in, fast, to the low mark',s:[['Maren','It hasn’t stopped. It’s [[holding its breath]].'],['','The orchard, very close to the house.']]},
+ {n:49,d:'Stage crew',p:39,t:'Table and two chairs off, stage right',s:[['Tobiah','They’ve moved. Maren, [[they’ve moved]].'],['','He backs away from the window.']]},
+ {n:50,d:'Lights',p:40,t:'Dawn from stage left, over ninety seconds',s:[['Ines','I’ve been out since four. [[Come and see]].'],['Maren','Where are your shoes?']]},
+ {n:51,d:'Sound',p:42,t:'Gulls, then the harbour bell, three strokes',s:[['Harbourmaster','There’s a boat with [[no one in it]].'],['Maren','Whose boat?']]},
+ {n:52,d:'Lights',p:44,t:'Blackout, then house lights to half',s:[['Maren','Forty-two. I count [[forty-two]].'],['','Interval.']]}
+];
+const depts=[
+ {name:'Lights',who:'Petra Lindqvane',ok:true},
+ {name:'Sound',who:'Jonah Eskwell',ok:true},
+ {name:'Fly',who:'Bram Tolliver-Shaw',ok:false,why:'Re-tying line 12'},
+ {name:'Stage crew',who:'Nadia Corrow',ok:true}
+];
+const calls=[
+ {who:'Ilse Varrow',as:'Ines, to stage left',at:'20:19'},
+ {who:'Corin Ashlock',as:'Harbourmaster, to stage right',at:'20:23'},
+ {who:'Orchard chorus, all six',as:'To both wings',at:'20:27'}
+];
+const log=[[39,'20:02:51'],[40,'20:04:17'],[41,'20:07:02'],[42,'20:07:09'],[43,'20:08:30'],[44,'20:13:46'],[45,'20:17:55']]
+  .map(([n,time])=>({time,c:cues.find(c=>c.n===n)}));
+
+const START=20*3600+19*60+28, UP=19*3600+32*60+10, t0=performance.now();
+let next=7, held=false, holdFrom=0, heldFor=0, last=-1e9;
+const two=x=>String(x).padStart(2,'0');
+const now=()=>START+Math.floor((performance.now()-t0)/1000);
+const clock=s=>two(Math.floor(s/3600)%24)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
+const mins=s=>Math.floor(s/60)+':'+two(s%60);
+const notReady=name=>depts.some(d=>d.name===name&&!d.ok);
+
+function row(c,cls){
+  return `<li class="row ${cls}"><b>${c.n}</b><div><span>${c.d}</span><p>${c.t}</p><span class="${cls==='coming'&&notReady(c.d)?'warn':'soft'}">${cls==='coming'&&notReady(c.d)?'Not ready':'p. '+c.p}</span></div></li>`;
+}
+function render(){
+  const c=cues[next];
+  $('before').innerHTML=cues.slice(Math.max(0,next-2),next).map(c=>row(c,'fired')).join('');
+  $('after').innerHTML=cues.slice(next+1,next+4).map(c=>row(c,'coming')).join('');
+  $('num').textContent=c?c.n:'';
+  $('dept').textContent=c?c.d:'Act one is down';
+  $('instruction').textContent=c?c.t:'Interval. No more cues in this act.';
+  $('script').innerHTML=c?c.s.map(([w,l])=>`<p class="${w?'':'soft'}">${w?`<span class="who">${w}</span>`:''}${l.replace('[[','<mark>').replace(']]','</mark>')}</p>`).join(''):'';
+  $('script').hidden=!c;
+  $('go').disabled=held||!c;
+  $('back').disabled=next===0;
+  $('hold').textContent=held?'Release':'Hold';
+  $('hold').setAttribute('aria-pressed',held);
+  const warn=held||(c&&notReady(c.d));
+  $('state').className=warn?'warn':'soft';
+  $('state').textContent=held?'Show on hold':!c?'':notReady(c.d)?'Not ready. GO will fire anyway.':'Next, page '+c.p;
+  $('depts').innerHTML=depts.map((d,i)=>{
+    const need=cues.slice(next).find(c=>c.d===d.name);
+    return d.ok?`<li class="dept"><span><strong>${d.name}</strong> <span class="soft">${d.who}</span></span><span>Ready</span></li>`
+    :`<li class="dept"><div><span class="warn"><strong>${d.name} not ready</strong></span><p>${d.why}${need?', needed for cue '+need.n:''}</p><p class="soft">${d.who}</p></div><button data-ready="${i}">Mark ready</button></li>`}).join('');
+  $('log').innerHTML=log.slice(-8).reverse().map(l=>`<tr><td>${l.time}</td><td>${l.c?l.c.n:''}</td><td>${l.c?l.c.d:'Show'}</td><td>${l.c?l.c.t:l.msg}</td></tr>`).join('');
+  renderCalls(); tick();
+}
+function renderCalls(){
+  const t=clock(now()).slice(0,5);
+  $('now').textContent=t;
+  $('calls').innerHTML=calls.map((c,i)=>`<li><div><strong>${c.who}</strong><p class="soft">${c.as}</p></div>${
+    c.done?`<span class="soft">Called ${c.done}</span>`:c.at<=t?`<button data-call="${i}" aria-label="Call ${c.who} now">Call now</button>`:`<span>${c.at}</span>`}</li>`).join('');
+}
+let minute;
+function tick(){
+  const n=now(), slip=heldFor+(held?n-holdFrom:0), end=UP+65*60+58+slip, r=n-UP;
+  $('running').textContent=Math.floor(r/3600)+':'+two(Math.floor(r/60)%60)+':'+two(r%60);
+  $('interval').textContent=mins(Math.max(0,end-n));
+  $('due').textContent='Due at '+clock(end).slice(0,5);
+  if(held)$('state').textContent='Show on hold, '+mins(n-holdFrom);
+  const m=Math.floor(n/60); if(m!==minute){minute=m;renderCalls()}
+}
+function go(){
+  if(held||!cues[next]||performance.now()-last<500)return; // ignore an accidental double press
+  last=performance.now();
+  log.push({time:clock(now()),c:cues[next]}); next++; render();
+}
+function back(){
+  if(!next)return;
+  next--; log.push({time:clock(now()),msg:'Stepped back to cue '+cues[next].n}); render();
+}
+function hold(){
+  held=!held;
+  if(held)holdFrom=now(); else heldFor+=now()-holdFrom;
+  log.push({time:clock(now()),msg:held?'Show held':'Hold released after '+mins(now()-holdFrom)}); render();
+}
+$('go').onclick=go; $('back').onclick=back; $('hold').onclick=hold;
+$('depts').onclick=e=>{const b=e.target.closest('[data-ready]');if(b){depts[b.dataset.ready].ok=true;render()}};
+$('calls').onclick=e=>{const b=e.target.closest('[data-call]');if(b){calls[b.dataset.call].done=clock(now()).slice(0,5);renderCalls()}};
+$('add').onsubmit=e=>{e.preventDefault();const v=$('note').value.trim();if(v){$('notes').insertAdjacentHTML('beforeend','<li>'+esc(v)+'</li>');$('note').value=''}};
+addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
+  const f={g:go,b:back,h:hold}[e.key.toLowerCase()]; if(f){e.preventDefault();f()}
+});
+render(); setInterval(tick,250);</script>
+</body>
+</html>

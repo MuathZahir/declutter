@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewick · Home</title>
+<style>
+  :root {
+    --navy-950: #07142a; --navy-900: #0b1d38; --navy-800: #112a4d; --navy-700: #1a3a66;
+    --line: rgba(160, 190, 230, 0.16);
+    --text: #f2f6fc; --text-2: #a9bcd6; --text-3: #7f96b8;
+    --orange: #ff6a1f; --orange-soft: #ff8a4c; --ink: #1a0a00;
+    --edge: 20px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #040e1f; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text); -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center; min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a, button, summary { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 6px; }
+  .app {
+    width: 390px; min-height: 100vh; position: relative; overflow-x: hidden; padding-bottom: 120px;
+    background: linear-gradient(180deg, var(--navy-800) 0, var(--navy-900) 760px, var(--navy-950) 100%);
+  }
+  .status-bar {
+    height: 44px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; font-size: 14px; font-weight: 600;
+  }
+  .status-bar .icons { display: flex; gap: 6px; align-items: center; }
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 4px var(--edge) 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand svg { color: var(--orange-soft); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--navy-700);
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--text-2);
+  }
+
+  /* Time left */
+  .left { padding: 18px var(--edge) 0; }
+  .left .day { font-size: 14px; color: var(--text-2); }
+  .left .label { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  .time {
+    display: flex; align-items: baseline; white-space: nowrap; margin: 2px 0 0 -5px;
+    font-size: 100px; line-height: 1; font-weight: 800; letter-spacing: -5px; font-variant-numeric: tabular-nums;
+  }
+  .time small { font-size: 28px; font-weight: 700; letter-spacing: 0; margin: 0 14px 0 5px; color: var(--text-2); }
+  .time .sec { font-size: 28px; letter-spacing: 0; color: var(--text-2); }
+  .time .sec + small { margin: 0 0 0 1px; }
+  .time.closed { font-size: 72px; letter-spacing: -2px; margin-left: 0; }
+
+  /* The tide: a two hour scale that runs out at the right edge */
+  .tide { display: block; width: 390px; height: 124px; margin-top: -8px; }
+  .tide text { font-size: 12px; font-weight: 600; fill: var(--ink); }
+  .bob { animation: bob 3.6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: rotate(-4deg); } 50% { transform: translateY(2px) rotate(4deg); } }
+
+  /* Today's crossing, on the water */
+  .crossing { background: var(--orange); color: var(--ink); padding: 16px var(--edge) 24px; margin-top: -1px; }
+  .route { display: flex; align-items: center; gap: 12px; }
+  .route b { font-size: 26px; letter-spacing: -0.5px; line-height: 1.1; }
+  .route .way { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .route .way::before, .route .way::after { content: ""; flex: 1; border-top: 2px solid currentColor; opacity: .45; }
+  .ports { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; margin-top: 2px; }
+  .facts { display: grid; grid-template-columns: 1.2fr 1.2fr auto; gap: 12px; margin-top: 18px; }
+  .facts dt { font-size: 13px; font-weight: 500; }
+  .facts dd { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .facts dd + dd { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+  .late { font-size: 14px; line-height: 1.4; margin-top: 14px; }
+  .show {
+    width: 100%; height: 54px; margin-top: 16px; border-radius: 14px;
+    background: var(--navy-950); color: var(--text); font-size: 17px; font-weight: 700;
+    transition: background .15s, transform .12s;
+  }
+  .show:hover { background: var(--navy-800); }
+  .show:active { transform: scale(.98); }
+  .show:focus-visible { border-radius: 14px; outline-color: var(--ink); }
+  .checked { text-align: center; font-size: 14px; font-weight: 600; margin-top: 10px; }
+
+  /* Below the water */
+  .section { padding: 0 var(--edge); margin-top: 44px; }
+  .section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .note { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  .link { font-size: 14px; font-weight: 600; color: var(--orange-soft); text-decoration: none; }
+  .link:hover, summary:hover .link { text-decoration: underline; text-underline-offset: 3px; }
+  .link:active { opacity: .7; }
+
+  .booking { margin-top: 26px; }
+  .booking .head { font-size: 14px; color: var(--text-2); }
+  .booking .head b { color: var(--text); font-weight: 600; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px -8px 0; }
+  .action {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 2px;
+    font-size: 13px; font-weight: 600; line-height: 1.25; border-radius: 12px; transition: background .15s, transform .12s;
+  }
+  .action svg { color: var(--orange-soft); }
+  .action:hover { background: rgba(160,190,230,.09); }
+  .action:active { transform: scale(.95); }
+
+  /* Folds */
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .chev { color: var(--orange-soft); flex: none; margin-right: -4px; transition: transform .2s; }
+  details[open] > summary .chev { transform: rotate(90deg); }
+  details[open] > :not(summary) { animation: open .22s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+  .toggle { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+  .car { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+  .plate {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700; font-size: 21px; letter-spacing: 1px; white-space: nowrap;
+    background: #f5c518; color: #111; padding: 9px 12px; border-radius: 7px;
+  }
+  .car strong { display: block; font-size: 17px; }
+  .specs { display: grid; grid-template-columns: 84px 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.4; margin-top: 16px; }
+  .specs dt { color: var(--text-2); }
+  .specs dd { font-weight: 600; }
+
+  .sea-line { margin-top: 6px; }
+  .sea-more { padding-top: 16px; }
+  .sea-more svg { display: block; width: 100%; height: 56px; }
+  .hours { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin: 6px 0 12px; }
+
+  .trip summary { display: grid; grid-template-columns: 52px 1fr 16px; gap: 12px; align-items: center; padding: 16px 0; }
+  .trip + .trip { border-top: 1px solid var(--line); }
+  .trip:last-child summary { padding-bottom: 0; }
+  .date { font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .date small { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--text-2); margin-top: 4px; }
+  .trip strong { display: block; font-size: 16px; line-height: 1.3; }
+  .trip .note { display: block; margin-top: 3px; }
+  .todo { display: block; font-size: 14px; font-weight: 600; color: var(--orange-soft); margin-top: 4px; }
+  .trip .specs { margin: 0; padding: 0 0 18px 64px; }
+  .trip:last-child .specs { padding: 14px 0 0 64px; }
+
+  .points { font-size: 32px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
+  .points small { font-size: 15px; font-weight: 600; letter-spacing: 0; color: #f4c27a; margin-left: 10px; }
+
+  .folds { border-top: 1px solid var(--line); }
+  .folds > details { border-bottom: 1px solid var(--line); }
+  .folds summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; }
+  .folds summary b { font-size: 16px; }
+  .folds summary .note { display: block; margin-top: 2px; }
+  .folds .in { padding-bottom: 16px; }
+  .receipt { display: flex; justify-content: space-between; padding-bottom: 14px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .receipt small, .help-row small { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); margin-top: 2px; }
+  .help-row { display: block; width: 100%; text-align: left; padding: 8px 0; font-size: 15px; font-weight: 600; color: var(--orange-soft); }
+  .help-row:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .help-row:active { opacity: .7; }
+
+  /* Boarding pass sheet */
+  dialog {
+    position: fixed; inset: auto 0 0; margin: 0 auto; width: 390px; max-width: 100%; max-height: 96vh; overflow: auto;
+    border: 0; border-radius: 24px 24px 0 0; background: var(--navy-800); color: var(--text); padding: 18px var(--edge) 30px;
+  }
+  dialog::backdrop { background: rgba(4,14,31,.72); }
+  dialog[open] { animation: rise .28s cubic-bezier(.2,.8,.3,1); }
+  @keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+  dialog h2 { font-size: 20px; letter-spacing: -0.3px; }
+  .close { font-size: 15px; font-weight: 600; color: var(--orange-soft); padding: 8px 10px; margin-right: -10px; }
+  .close:focus-visible { outline-offset: 0; }
+  .close:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #qr { display: block; width: 268px; height: 268px; margin: 14px auto 12px; background: #fff; padding: 16px; border-radius: 16px; }
+  .ref { text-align: center; font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+  .perf { border-top: 2px dashed rgba(160,190,230,.28); margin: 18px 0; }
+  .pass { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px 16px; }
+  .pass dt { font-size: 13px; color: var(--text-2); }
+  .pass dd { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .pass dd small { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); margin-top: 1px; }
+
+  /* Tab bar */
+  .tabbar {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 390px; height: 84px; padding: 10px 10px 24px;
+    background: rgba(7,20,42,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); align-items: start; z-index: 10;
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--text-3); transition: color .15s; }
+  .tab .tico { height: 26px; display: grid; place-items: center; }
+  .tab.scan .tico { color: var(--orange-soft); }
+  .tab:hover, .tab.active { color: var(--text); }
+  .tab:active { opacity: .7; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="ferry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c1.5 0 1.5-1.2 3-1.2S6.5 15 8 15s1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><path d="M2 19c1.5 0 1.5-1.2 3-1.2S6.5 19 8 19s1.5-1.2 3-1.2 1.5 1.2 3 1.2 1.5-1.2 3-1.2 1.5 1.2 3 1.2"/><path d="M7 11V5l5 3 5-3v6"/></symbol>
+</svg>
+
+<div class="app">
+
+  <div class="status-bar">
+    <span id="clock">09:41</span>
+    <span class="icons" aria-hidden="true">
+      <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>
+      <svg width="24" height="12" viewBox="0 0 24 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="15" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="4" width="1.5" height="4" rx="0.7" fill="currentColor" opacity="0.5"/></svg>
+    </span>
+  </div>
+
+  <header class="header">
+    <div class="brand"><svg width="28" height="28" aria-hidden="true"><use href="#ferry"/></svg>Tidewick</div>
+    <div class="avatar" aria-label="Account">MR</div>
+  </header>
+
+  <main>
+  <section class="left">
+    <p class="day">Friday, 25 December · Boarding soon</p>
+    <h1 class="label" id="cd-label">Boarding closes in</h1>
+    <div class="time" id="countdown" role="timer" aria-live="off" aria-labelledby="cd-label"></div>
+  </section>
+
+  <svg class="tide" viewBox="0 0 390 124" role="img" aria-label="Time left until boarding closes, on a two hour scale">
+    <defs>
+      <linearGradient id="ebb" x1="0" x2="0" y1="0" y2="1"><stop offset=".25" stop-color="#1a0a00" stop-opacity=".34"/><stop offset="1" stop-color="#1a0a00" stop-opacity="0"/></linearGradient>
+      <clipPath id="sea"><path d="M-120 68q30-9 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V140H-120Z"/></clipPath>
+    </defs>
+    <path d="M-146 60q30-9 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V140H-146Z" fill="#8f3a1c"/>
+    <g id="buoy"><g class="bob">
+      <path d="M0-4V-44" stroke="#f2f6fc" stroke-width="3" stroke-linecap="round"/>
+      <path d="M1.5-44L22-36L1.5-28Z" fill="#f2f6fc"/>
+      <path d="M-13-5H13L8 12H-8Z" fill="#f2f6fc"/>
+    </g></g>
+    <path d="M-120 68q30-9 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V140H-120Z" fill="#ff6a1f"/>
+    <rect id="gone" x="0" y="50" width="0" height="50" fill="url(#ebb)" clip-path="url(#sea)"/>
+    <path stroke="#1a0a00" stroke-width="2" d="M20 88v12M49.2 88v6M78.3 88v6M107.5 88v12M136.7 88v6M165.8 88v6M195 88v12M224.2 88v6M253.3 88v6M282.5 88v12M311.7 88v6M340.8 88v6M370 88v12"/>
+    <text x="20" y="116">2 h</text><text x="107.5" y="116" text-anchor="middle">1½ h</text><text x="195" y="116" text-anchor="middle">1 h</text><text x="282.5" y="116" text-anchor="middle">30 min</text><text x="371" y="116" text-anchor="end">Closes</text>
+  </svg>
+
+  <section class="crossing" aria-label="Today's crossing">
+    <div class="route"><b>HQY</b><span class="way"><svg width="28" height="28" aria-hidden="true"><use href="#ferry"/></svg></span><b>SKV</b></div>
+    <div class="ports"><span>Harrowgate Quay</span><span>Skerryvale</span></div>
+    <dl class="facts">
+      <div><dt>Be at quay by</dt><dd>14:10</dd><dd>45 min before</dd></div>
+      <div><dt>Departs</dt><dd>14:55</dd><dd>was <s>14:40</s></dd></div>
+      <div><dt>Gate</dt><dd>B4</dd></div>
+    </dl>
+    <p class="late" role="status"><b>Running 15 minutes late.</b> MV Corrie Sound is held at Skerryvale for a late tide. No action needed, and your car space is unchanged.</p>
+    <button class="show" type="button" id="show-pass" aria-haspopup="dialog">Show boarding pass</button>
+    <p class="checked">You are checked in</p>
+  </section>
+
+  <section class="section booking" aria-label="Your booking">
+    <div class="head"><span>Booking <b>TW-4K7Q29</b></span><span><b>£86.40</b> paid</span></div>
+    <div class="actions">
+      <button class="action" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Change booking</span></button>
+      <button class="action" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.3 3.3-5 6.5-5s5.7 1.7 6.5 5"/><path d="M19 8v6M16 11h6"/></svg><span>Add passenger</span></button>
+      <button class="action" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M12 9v4M10 11h4"/></svg><span>Add<br>vehicle</span></button>
+      <button class="action" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Contact<br>port</span></button>
+    </div>
+  </section>
+
+  <section class="section">
+    <details>
+      <summary>
+        <div class="head"><h2>Your car</h2><span class="link toggle">Details <svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg></span></div>
+        <div class="car">
+          <span class="plate">KV 22 MRE</span>
+          <span><strong>Deck 2, lane 3</strong><span class="note">Space reserved</span></span>
+        </div>
+      </summary>
+      <dl class="specs">
+        <dt>Vehicle</dt><dd>Estate car, silver</dd>
+        <dt>Length</dt><dd>4.8 m</dd>
+        <dt>Height</dt><dd>1.6 m</dd>
+        <dt>Roof box</dt><dd>No</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section class="section">
+    <details>
+      <summary>
+        <div class="head"><h2>Sea: good for sailing</h2><span class="link toggle">Forecast <svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg></span></div>
+        <p class="note sea-line">Waves 1.2 m · Wind 14 kn SW<br>Visibility 9 km</p>
+      </summary>
+      <div class="sea-more">
+        <p class="note">Wave height, next 6 hours</p>
+        <svg viewBox="0 0 330 56" preserveAspectRatio="none" role="img" aria-label="Wave height forecast for the next 6 hours">
+          <path d="M0 40 C 30 30, 45 22, 75 26 S 130 42, 160 36 S 220 14, 250 20 S 300 34, 330 28 L330 56 L0 56 Z" fill="#a9bcd6" opacity=".14"/>
+          <path d="M0 40 C 30 30, 45 22, 75 26 S 130 42, 160 36 S 220 14, 250 20 S 300 34, 330 28" fill="none" stroke="#a9bcd6" stroke-width="2"/>
+        </svg>
+        <div class="hours"><span>Now</span><span>+2h</span><span>+4h</span><span>+6h</span></div>
+        <p class="note">Swell easing by midday. Light chop on the crossing; expect mild motion in the first half hour. Sea sickness tablets are available at the Lounge 2 counter.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section">
+    <div class="head"><h2>Next trips</h2><a class="link" href="#">All trips</a></div>
+    <details class="trip">
+      <summary>
+        <span class="date">29<small>Dec</small></span>
+        <span><strong>Skerryvale to Harrowgate Quay</strong><span class="note">08:15 · £118.00 paid</span></span>
+        <svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg>
+      </summary>
+      <dl class="specs">
+        <dt>Booking</dt><dd>TW-7H2N41, confirmed</dd>
+        <dt>Vessel</dt><dd>MV Lark Reach</dd>
+        <dt>Passenger</dt><dd>Maren Holst, confirmed</dd>
+        <dt>Vehicle</dt><dd>Estate car, reserved</dd>
+      </dl>
+    </details>
+    <details class="trip">
+      <summary>
+        <span class="date">02<small>Jan</small></span>
+        <span><strong>Harrowgate Quay to Skerryvale</strong><span class="note">17:30 · £64.50 paid</span><span class="todo">Ines Ravel is not checked in</span></span>
+        <svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg>
+      </summary>
+      <dl class="specs">
+        <dt>Booking</dt><dd>TW-2B9C06, confirmed</dd>
+        <dt>Vessel</dt><dd>MV Thorn Light</dd>
+        <dt>Passengers</dt><dd>Maren Holst, confirmed<br>Ines Ravel, not checked in</dd>
+        <dt>Vehicle</dt><dd>None, on foot</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section class="section">
+    <h2>Tide Club</h2>
+    <p class="points">4,280 pts<small>Harbour tier</small></p>
+    <p class="note">720 pts to Beacon. Earn 1 pt per £1.<br>Points expire 31 Mar.</p>
+  </section>
+
+  <section class="section">
+    <div class="folds">
+      <details>
+        <summary><b>Latest receipts</b><svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg></summary>
+        <div class="in">
+          <div class="receipt"><span>Lounge 2 café<small>22 Dec · Harrowgate Quay</small></span><span>£14.50</span></div>
+          <div class="receipt"><span>Car space upgrade<small>20 Dec · TW-4K7Q29</small></span><span>£22.00</span></div>
+          <div class="receipt"><span>Change fee waived<small>18 Dec · TW-7H2N41</small></span><span>−£6.80</span></div>
+          <a class="link" href="#">All receipts</a>
+        </div>
+      </details>
+      <details>
+        <summary><span><b>Help</b><span class="note">Refunds, accessibility, lost boarding pass</span></span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="#chev"/></svg></summary>
+        <div class="in">
+          <button class="help-row" type="button"><span>Refunds and changes</span><small>Fees, timing and cancellation rules</small></button>
+          <button class="help-row" type="button"><span>Accessibility assistance</span><small>Ramps, step-free routes and boarding help</small></button>
+          <button class="help-row" type="button"><span>Lost boarding pass</span><small>Get a fresh code at any gate kiosk</small></button>
+        </div>
+      </details>
+    </div>
+  </section>
+  </main>
+
+</div>
+
+<dialog id="pass" aria-labelledby="pass-title">
+  <div class="head"><h2 id="pass-title">Boarding pass</h2><button class="close" type="button" id="close-pass">Close</button></div>
+  <svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="Boarding pass code for booking TW-4K7Q29"></svg>
+  <p class="ref">TW-4K7Q29</p>
+  <div class="perf" aria-hidden="true"></div>
+  <dl class="pass">
+    <div><dt>Lead passenger</dt><dd>Maren Holst<small>Checked in, pass valid</small></dd></div>
+    <div><dt>Gate</dt><dd>B4</dd></div>
+    <div><dt>Vessel</dt><dd>MV Corrie Sound</dd></div>
+    <div><dt>Seat</dt><dd>Lounge 2</dd></div>
+    <div><dt>Date</dt><dd>25 Dec 2026</dd></div>
+    <div><dt>Class</dt><dd>Standard</dd></div>
+  </dl>
+</dialog>
+
+<nav class="tabbar" aria-label="Main">
+  <button class="tab active" type="button" aria-current="page">
+    <span class="tico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z"/></svg></span>
+    Home
+  </button>
+  <button class="tab" type="button">
+    <span class="tico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+    Trips
+  </button>
+  <button class="tab scan" type="button" aria-label="Scan to board">
+    <span class="tico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg></span>
+    Scan
+  </button>
+  <button class="tab" type="button">
+    <span class="tico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg></span>
+    Wallet
+  </button>
+  <button class="tab" type="button">
+    <span class="tico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></span>
+    Account
+  </button>
+</nav>
+
+<script>
+(function () {
+  // Departure is 14:55 local (revised). Demo: countdown to boarding close 30 min before departure.
+  // Uses a fixed demo target so the countdown is always visible; it ticks live.
+  var target = Date.now() + (1 * 3600 + 12 * 60 + 40) * 1000;
+  var cd = document.getElementById('countdown');
+  var label = document.getElementById('cd-label');
+  var buoy = document.getElementById('buoy');
+  var gone = document.getElementById('gone');
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  // The scale runs from 2 h (x = 20) to closed (x = 370).
+  function drift(seconds) {
+    var x = 370 - 350 * Math.min(seconds, 7200) / 7200;
+    buoy.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 56)');
+    gone.setAttribute('width', x.toFixed(1));
+  }
+
+  function tick() {
+    var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    drift(s);
+    if (s === 0) {
+      label.textContent = 'Boarding is';
+      cd.textContent = 'Closed';
+      cd.classList.add('closed');
+      return;
+    }
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    cd.innerHTML = (h ? h + '<small>h</small>' + pad(m) : m) +
+      '<small>m</small><span class="sec">' + pad(s % 60) + '</span><small>s</small>';
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Status-bar clock
+  var clock = document.getElementById('clock');
+  function updateClock() {
+    var d = new Date();
+    clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  // Boarding pass sheet: closes by button, Escape or a tap outside
+  var pass = document.getElementById('pass');
+  document.getElementById('show-pass').addEventListener('click', function () { pass.showModal(); });
+  document.getElementById('close-pass').addEventListener('click', function () { pass.close(); });
+  pass.addEventListener('click', function (e) {
+    if (e.target === pass && e.clientY < pass.getBoundingClientRect().top) pass.close();
+  });
+
+  // Tab bar selection
+  var tabs = document.querySelectorAll('.tabbar .tab');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('active'); x.removeAttribute('aria-current'); });
+      t.classList.add('active');
+      t.setAttribute('aria-current', 'page');
+    });
+  });
+
+  // Decorative QR-style code (seeded pattern, not a scannable encoding)
+  var svg = document.getElementById('qr');
+  var N = 25, seed = 0x5a17c3;
+  function rnd() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; }
+  var grid = [];
+  for (var y = 0; y < N; y++) { grid[y] = []; for (var x = 0; x < N; x++) grid[y][x] = rnd() > 0.52 ? 1 : 0; }
+  function finder(ox, oy) {
+    for (var y = -1; y <= 7; y++) for (var x = -1; x <= 7; x++) {
+      var gx = ox + x, gy = oy + y;
+      if (gx < 0 || gy < 0 || gx >= N || gy >= N) continue;
+      var inOuter = x >= 0 && x <= 6 && y >= 0 && y <= 6;
+      var ring = x >= 0 && x <= 6 && y >= 0 && y <= 6 && (x === 0 || x === 6 || y === 0 || y === 6);
+      var core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+      grid[gy][gx] = (inOuter && (ring || core)) ? 1 : 0;
+    }
+  }
+  finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
+  var out = '';
+  for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) {
+    if (grid[yy][xx]) out += '<rect x="' + xx + '" y="' + yy + '" width="1" height="1" fill="#0b1d38"/>';
+  }
+  svg.innerHTML = out;
+})();
+</script>
+</body>
+</html>

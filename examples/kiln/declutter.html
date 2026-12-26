@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Kilnhand · Overview</title>
+<style>
+:root{
+  --page:#0c0908;
+  --nav:#110d0b;
+  --surface-2:#211913;
+  --line:#2e241d;
+  --line-2:#4a3b31;
+  --ink:#f4ece6;
+  --ink-2:#b9aca2;
+  --ink-3:#94877e;
+  --ember:#ff7a2e;
+  --ember-hi:#ffa45e;
+  --ember-lo:#c85218;
+  --warn:#f5b84a;
+  --crit:#ff7d7d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+p,dd{text-wrap:pretty}
+.num,time{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:212px 1fr;width:1280px;min-height:100vh;margin:0 auto}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:6px}
+
+/* ---------- navigation ---------- */
+.nav{background:var(--nav);border-right:1px solid var(--line)}
+.nav-in{position:sticky;top:0;height:100vh;max-height:860px;padding:20px 14px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+.mark{width:30px;height:30px;border-radius:10px;background:radial-gradient(circle at 35% 30%,#ffd0a4,var(--ember) 42%,var(--ember-lo) 90%);box-shadow:0 0 20px rgba(255,122,46,.4)}
+.brand b{display:block;font-size:16px;line-height:1.2;letter-spacing:-.01em}
+.brand small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:9px;color:var(--ink-2);text-decoration:none;transition:background .15s,color .15s}
+.nav a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.nav a:active{background:rgba(255,255,255,.07)}
+.nav a.on{background:var(--surface-2);color:var(--ink)}
+.nav a span{font-size:12px;color:var(--ink-3)}
+.nav .gap{height:18px}
+.nav .spacer{flex:1}
+.studio{padding:0 10px;font-size:12px;color:var(--ink-3);line-height:1.55}
+
+/* ---------- buttons and links ---------- */
+.btn{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line-2);background:transparent;cursor:pointer;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--surface-2);border-color:#6b5a4e}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ember);border-color:transparent;color:#1d0c03}
+.btn.primary:hover{background:var(--ember-hi)}
+.btn.danger{color:var(--crit);border-color:rgba(255,100,100,.5)}
+.btn.danger:hover{background:rgba(255,100,100,.12)}
+.btn[aria-pressed=true]{color:var(--warn);border-color:var(--warn);background:rgba(245,184,74,.1)}
+.link,summary.more{background:none;border:0;padding:0;color:var(--ember-hi);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.link:hover,summary.more:hover{text-decoration:underline;text-underline-offset:3px}
+.link:active{color:var(--ember)}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary.more{width:max-content}
+.chev::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-3px) rotate(45deg);margin-left:8px;transition:transform .18s}
+details[open]>.chev::after,details[open]>summary .chev::after{transform:rotate(225deg)}
+details[open]>:not(summary){animation:drop .2s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-5px)}}
+
+/* ---------- the firing ---------- */
+.main{padding:24px 28px 56px;min-width:0;background:radial-gradient(620px 420px at 605px 150px,rgba(255,122,46,.13),transparent 100%) no-repeat}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.head h1{font-size:26px;font-weight:650;letter-spacing:-.02em;line-height:38px}
+.head h1 span{color:var(--ember-hi);font-weight:500;margin-left:6px}
+.head h1 span.held{color:var(--warn)}
+.head p{color:var(--ink-2)}
+.head .right{display:flex;align-items:center;gap:10px}
+.head time{color:var(--ink-3);font-size:13px;margin-right:10px}
+.fire{position:relative;margin-top:14px}
+.temp{position:absolute;left:-7px;top:0;z-index:1;pointer-events:none;font-size:136px;font-weight:600;letter-spacing:-.05em;line-height:.8;padding-top:10px;white-space:nowrap}
+.temp small{font-size:34px;color:var(--ink-2);margin-left:14px;font-weight:500;letter-spacing:0;vertical-align:63px}
+.left-time{position:absolute;right:0;top:0;text-align:right}
+.left-time b{display:block;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.left-time span{color:var(--ink-2)}
+.chartwrap{position:relative;padding-top:64px}
+.chartwrap svg{width:1012px;height:296px;display:block;overflow:visible}
+.chartwrap text{font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.chartwrap .lbl{fill:var(--ink-2)}
+.chartwrap .hi{fill:var(--ink);font-weight:600}
+.grid-line{stroke:#241d18}
+.target-line{stroke:#6b5a4e}
+.plan-line{fill:none;stroke:#a09287;stroke-width:1.6;stroke-dasharray:5 5}
+.real-line{fill:none;stroke:url(#heat);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.now-line{stroke:#6b5a4e}
+.cross{stroke:#94877e;display:none}
+.pulse{fill:var(--ember);transform-box:fill-box;transform-origin:center;animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%{opacity:.5;transform:scale(1)}80%,100%{opacity:0;transform:scale(3.4)}}
+.tip{position:absolute;top:150px;z-index:2;pointer-events:none;background:#0a0706;border:1px solid var(--line-2);border-radius:8px;padding:7px 11px;font-size:13px;color:var(--ink-2);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tip[hidden]{display:none}
+.tip b{color:var(--ink);font-weight:600}
+.tip .e{color:var(--ember-hi)}
+
+/* two columns: the same two left edges all the way down */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px}
+.under{margin-top:8px;align-items:start}
+.seg-now{font-size:16px;font-weight:600}
+.under p{color:var(--ink-2)}
+.under .btns{display:flex;gap:10px}
+.under .rule{margin-top:9px;color:var(--ink)}
+.all-seg{margin-top:5px}
+.all-seg ol{list-style:none;margin:10px 0 4px;padding:0}
+.all-seg li{display:grid;grid-template-columns:20px 1fr 110px 100px;padding:6px 0;color:var(--ink-2);font-size:13px;border-top:1px solid var(--line)}
+.all-seg li:first-child{border-top:0}
+.all-seg li.done{color:var(--ink-3)}
+.all-seg li.now{color:var(--ember-hi);font-weight:600}
+
+/* ---------- sections ---------- */
+.row{margin-top:36px;align-items:start}
+.col{display:grid;gap:44px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sec-h h2{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.lines>*{border-top:1px solid var(--line)}
+.lines>*:first-child{border-top:0}
+.meta{color:var(--ink-3);font-size:13px}
+.w{color:var(--warn)}
+
+.alert{padding:12px 0}
+.alert h3{font-size:15px;font-weight:600}
+.alert.warn h3{color:var(--warn)}
+.alert p{color:var(--ink-2);margin-top:2px}
+.alert .acts{display:flex;gap:18px;margin-top:6px}
+.alert .with{display:grid;grid-template-columns:1fr 112px;gap:22px}
+.drift{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.drift svg{display:block;width:104px;height:34px;overflow:visible;margin:6px 0}
+
+.kiln summary{display:grid;grid-template-columns:66px 92px 82px 1fr 14px;align-items:baseline;padding:11px 0;transition:background .15s}
+.kiln summary:hover{background:rgba(255,255,255,.035)}
+.kiln h3{font-size:15px;font-weight:600}
+.kiln .t,.kiln .d{font-size:15px}
+.kiln .s{color:var(--ink-2)}
+.kiln .chev{color:var(--ember-hi)}
+.kiln .chev::after{margin-left:2px}
+.kiln dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;padding:0 0 14px 66px;font-size:13px}
+.kiln dt{color:var(--ink-3)}
+.kiln dd{color:var(--ink-2)}
+
+.next time{white-space:nowrap}
+.next{display:grid;grid-template-columns:102px 1fr auto;gap:0 14px;padding:12px 0;align-items:baseline}
+.next h3,.person h3{font-size:15px;font-weight:600}
+.next time{color:var(--ink-2);font-size:13px}
+.next time b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+.next .st{color:var(--ink-3);font-size:13px}
+.next .st.w{color:var(--warn);font-weight:600}
+
+.person{display:grid;grid-template-columns:1fr auto;padding:9px 0}
+.person .r{text-align:right}
+.handover{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;padding:5px 0}
+.handover::after{content:"";flex:1;height:1px;background:var(--line-2)}
+
+.bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:14px}
+.bars i{flex:1;background:#4b382d;border-radius:3px 3px 0 0;transition:background .15s}
+.bars i:hover{background:#7b5d4a}
+.bars i:last-child{background:var(--ink-2)}
+.bars-x{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line-2);padding-top:6px}
+.ledger{width:100%;border-collapse:collapse}
+.ledger th{font-weight:400;color:var(--ink-2);text-align:left;padding:7px 0}
+.ledger td{text-align:right;padding:7px 0;color:var(--ink-2)}
+.ledger td:last-child{color:var(--ink);font-weight:600;width:130px}
+.ledger tr+tr>*{border-top:1px solid var(--line)}
+.ledger .big>*{font-size:16px;color:var(--ink)}
+.ledger .big td:last-child{font-size:22px;letter-spacing:-.01em}
+.split{margin-top:6px}
+.split .ledger{font-size:13px;margin-top:4px}
+.split .ledger td:last-child{font-weight:400}
+
+.recent{margin-top:44px}
+.recent table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.recent th{font-size:12px;color:var(--ink-3);font-weight:400;text-align:left;padding:4px 14px 7px 0;border-bottom:1px solid var(--line-2)}
+.recent td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.recent th:last-child,.recent td:last-child{padding-right:0}
+.recent td:first-child{color:var(--ink)}
+.recent td.w{color:var(--warn);font-weight:600}
+.recent td.c{color:var(--crit);font-weight:600}
+.recent tr:last-child td{border-bottom:0}
+.recent tbody tr:hover td{background:rgba(255,255,255,.025)}
+
+/* ---------- dialog and toast ---------- */
+dialog{width:420px;background:#1a130f;color:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+dialog[open]{animation:drop .18s ease-out}
+dialog::backdrop{background:rgba(8,5,4,.72)}
+dialog h2{font-size:19px;letter-spacing:-.01em}
+dialog p{color:var(--ink-2);margin:8px 0 20px}
+dialog form{display:flex;justify-content:flex-end;gap:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#24190f;border:1px solid rgba(255,122,46,.4);padding:11px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="nav" aria-label="Main"><div class="nav-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div><b>Kilnhand</b><small>Hollow Oak Pottery</small></div>
+    </div>
+    <a class="on" href="#" aria-current="page">Overview</a>
+    <a href="#">Kilns <span>3</span></a>
+    <a href="#">Programs <span>14</span></a>
+    <a href="#">Firings <span>1</span></a>
+    <a href="#">Queue <span>3</span></a>
+    <a href="#">Energy</a>
+    <a href="#">Alerts <span>3</span></a>
+    <div class="gap"></div>
+    <a href="#">Team</a>
+    <a href="#">Logs</a>
+    <a href="#">Settings</a>
+    <div class="spacer"></div>
+    <div class="studio">Studio open<br>Kiln room · Unit 4<br>Sync 14:31<br>All sensors online</div>
+  </div></aside>
+
+  <main class="main">
+
+    <!-- ---------- FIRING NOW ---------- -->
+    <section aria-labelledby="hero-title">
+      <header class="head">
+        <div>
+          <h1 id="hero-title">Gorse <span id="state" aria-live="polite">Ramping</span></h1>
+          <p>Glaze Cone 6 · Slow Melt v3, load 2 of 2, started 07:14</p>
+        </div>
+        <div class="right">
+          <time datetime="2026-12-25T14:32">Friday 25 December 2026, 14:32</time>
+          <button class="btn" type="button">Export log</button>
+          <button class="btn primary" type="button">New firing</button>
+        </div>
+      </header>
+
+      <div class="fire">
+        <div class="temp num">1,014<small>°C</small></div>
+        <div class="left-time"><b class="num">4h 42m left</b><span>Ends about 19:14</span></div>
+        <div class="chartwrap" id="chartwrap">
+          <svg id="curve" viewBox="0 0 1012 296" role="img" aria-label="Firing curve: planned against real temperature over 12 hours. Real is 1,014 °C at 7h 18m; plan is 1,016 °C. Peak is 1,080 °C."></svg>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+
+      <div class="two under">
+        <div>
+          <div class="seg-now">Segment 4 of 7: slow ramp to peak</div>
+          <p class="num">1,000 → 1,080 °C, 18 of 90 min, 1h 12m left<br>Next: soak at 1,080 °C, 60 min</p>
+          <details class="all-seg">
+            <summary class="more chev">All 7 segments</summary>
+            <ol class="num" id="seglist"></ol>
+          </details>
+        </div>
+        <div role="group" aria-label="Firing controls">
+          <div class="btns">
+            <button class="btn" type="button" id="btn-hold" aria-pressed="false" title="Keep the kiln at its current temperature">Hold</button>
+            <button class="btn" type="button" id="btn-skip">Skip segment</button>
+            <button class="btn danger" type="button" id="btn-stop">Stop firing</button>
+          </div>
+          <p class="rule">Only the lead firer changes a running firing. Stop ends it for good; it cannot be resumed.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="two row">
+      <div class="col">
+
+      <!-- ---------- ALERTS ---------- -->
+      <section aria-labelledby="alerts-title">
+        <div class="sec-h"><h2 id="alerts-title">3 open alerts</h2><button class="link" type="button">View all alerts</button></div>
+        <p>If anything looks wrong, tell the lead firer straight away. Acknowledge an alert only after you have checked it.</p>
+        <div class="lines">
+          <div class="alert warn">
+            <div class="with">
+              <div>
+                <h3>Gorse TC2: thermocouple drift</h3>
+                <p>TC2 reads 6.1 °C above the reference TC1 and is still rising. The controller uses TC1, so the firing is not affected.</p>
+              </div>
+              <div class="drift">
+                <svg id="drift" viewBox="0 0 104 34" role="img" aria-label="Drift rising from 0.1 to 6.1 degrees"></svg>
+                TC2 − TC1, last 2h
+              </div>
+            </div>
+            <div class="acts"><button class="link" type="button">Acknowledge</button><button class="link" type="button">Open diagnostics</button></div>
+          </div>
+          <div class="alert warn">
+            <h3>Tern: exhaust high</h3>
+            <p>Exhaust 388 °C while cooling, above the 380 °C limit. Damper at 60%.</p>
+            <div class="acts"><button class="link" type="button">Acknowledge</button></div>
+          </div>
+          <div class="alert">
+            <h3>Wren: service due 4 Jan 2027</h3>
+            <p>Element and wiring check. No firing is blocked.</p>
+            <div class="acts"><button class="link" type="button">Book slot</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- QUEUE ---------- -->
+      <section aria-labelledby="queue-title">
+        <div class="sec-h"><h2 id="queue-title">Next firings</h2><button class="link" type="button">Reorder</button></div>
+        <div class="lines">
+          <div class="next"><time><b>Sat 27 Dec</b>08:00</time><div><h3>Glaze tests T1–T12</h3><p class="meta">Wren, Cone 6, about 6h</p></div><span class="st">Booked</span></div>
+          <div class="next"><time><b>Sat 27 Dec</b>14:00</time><div><h3>Bisque 04, 96 pieces</h3><p class="meta">Tern, about 11h</p></div><span class="st w">Greenware due</span></div>
+          <div class="next"><time><b>Mon 29 Dec</b>07:30</time><div><h3>Slow Melt v4 (test)</h3><p class="meta">Gorse, about 12h</p></div><span class="st">Waiting</span></div>
+        </div>
+      </section>
+
+      </div>
+      <div class="col">
+
+      <!-- ---------- KILNS AND DOORS ---------- -->
+      <section aria-labelledby="kilns-title">
+        <div class="sec-h"><h2 id="kilns-title">Kiln doors</h2></div>
+        <p><b class="w">Do not open a kiln door or load a kiln while it is hot.</b> Above 60 °C is not safe to open. Check the door here before you touch a kiln.</p>
+        <div class="lines">
+          <details class="kiln">
+            <summary><h3>Gorse</h3><span class="t num">1,014 °C</span><span class="d">Closed</span><span class="s">Firing</span><i class="chev"></i></summary>
+            <dl><dt>Kiln</dt><dd>Electric, 2.1 m³</dd><dt>Controller</dt><dd>Kilnhand Gorse-A, reading TC1</dd></dl>
+          </details>
+          <details class="kiln">
+            <summary><h3>Tern</h3><span class="t num">612 °C</span><span class="d">Closed</span><span class="s">Cooling, wait for 60 °C<br>Safe to unload about 21:40</span><i class="chev"></i></summary>
+            <dl><dt>Kiln</dt><dd>Gas, 1.5 m³</dd><dt>Program</dt><dd>Bisque 04 overnight, started 19:20 on 24 Dec</dd><dt>Cooling to 60 °C</dt><dd>58% done</dd></dl>
+          </details>
+          <details class="kiln">
+            <summary><h3>Wren</h3><span class="t num">31 °C</span><span class="d">Open</span><span class="s">Idle, ready to load</span><i class="chev"></i></summary>
+            <dl><dt>Kiln</dt><dd>Electric test, 0.2 m³</dd><dt>Last firing</dt><dd>Mon 21 Dec, glaze tests, Cone 6</dd></dl>
+          </details>
+        </div>
+      </section>
+
+      <!-- ---------- ON DUTY ---------- -->
+      <section aria-labelledby="duty-title">
+        <div class="sec-h"><h2 id="duty-title">On duty</h2><span class="meta">2 on site now</span></div>
+        <div class="person"><div><h3>Noor Halvard</h3><p class="meta">Lead firer, on site</p></div><div class="r num">07:00–19:00<p class="meta">Checked in 06:52</p></div></div>
+        <div class="person"><div><h3>Sami Brenner</h3><p class="meta">Loading and glazing</p></div><div class="r num">10:00–18:00<p class="meta">Checked in 10:04</p></div></div>
+        <div class="handover">Handover 19:00</div>
+        <div class="person"><div><h3>Ivo Marren</h3><p class="meta">Night checks, on call</p></div><div class="r num">19:00–07:00</div></div>
+      </section>
+
+      <!-- ---------- ENERGY ---------- -->
+      <section aria-labelledby="energy-title">
+        <div class="sec-h"><h2 id="energy-title">Energy in December</h2></div>
+        <table class="ledger num">
+          <tr class="big"><th scope="row">Electric to date</th><td>2,314 kWh</td><td>$717.34</td></tr>
+          <tr><th scope="row">Electric today</th><td>64 kWh</td><td>about $19.84</td></tr>
+          <tr><th scope="row">Gas, Tern</th><td>186 m³</td><td>$141.36</td></tr>
+        </table>
+        <details class="split">
+          <summary class="more chev">Electric per day, per kiln, and tariff</summary>
+          <div>
+            <div class="bars" id="bars" role="img" aria-label="Daily electric use, last 14 days, 38 to 71 kWh per day"></div>
+            <div class="bars-x"><span>12 Dec</span><span>25 Dec, 64 kWh</span></div>
+            <table class="ledger num">
+              <tr><th scope="row">Gorse</th><td>1,411 kWh</td></tr>
+              <tr><th scope="row">Wren</th><td>212 kWh</td></tr>
+              <tr><th scope="row">Tariff</th><td>0.31 / kWh</td></tr>
+            </table>
+          </div>
+        </details>
+      </section>
+      </div>
+    </div>
+
+    <!-- ---------- RECENT FIRINGS ---------- -->
+    <section class="recent" aria-labelledby="recent-title">
+      <div class="sec-h"><h2 id="recent-title">Recent firings</h2><button class="link" type="button">All firings</button></div>
+      <table class="num">
+        <thead><tr><th scope="col">Finished</th><th scope="col">Kiln</th><th scope="col">Program</th><th scope="col">Peak</th><th scope="col">Duration</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Thu 24 Dec, 06:10</td><td>Tern</td><td>Bisque 04 overnight</td><td>1,000 °C</td><td>11h 05m</td><td>Good</td><td>Even bisque, no bloating.</td></tr>
+          <tr><td>Tue 22 Dec, 21:25</td><td>Gorse</td><td>Glaze Cone 6 Slow Melt v2</td><td>1,080 °C</td><td>12h 10m</td><td class="w">Pinholing</td><td>Tiles T3–T5 pinholed. Try a 15 min longer soak.</td></tr>
+          <tr><td>Mon 21 Dec, 15:40</td><td>Wren</td><td>Glaze tests Cone 6</td><td>1,080 °C</td><td>6h 40m</td><td>Good</td><td>12 of 12 tiles read correctly.</td></tr>
+          <tr><td>Sat 19 Dec, 23:15</td><td>Tern</td><td>Reduction Cone 10</td><td>1,280 °C</td><td>14h 00m</td><td class="w">Crazing on 3</td><td>Glaze batch B-7 under review. Pots held back.</td></tr>
+          <tr><td>Thu 17 Dec, 09:30</td><td>Gorse</td><td>Bisque 04 overnight</td><td>1,000 °C</td><td>10h 45m</td><td class="c">Losses 6 of 18</td><td>Wet greenware on upper shelf. Drying rule added.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<dialog id="ask" aria-labelledby="ask-t" aria-describedby="ask-p">
+  <h2 id="ask-t"></h2><p id="ask-p"></p>
+  <form method="dialog"><button class="btn" value="no" autofocus>Cancel</button><button class="btn" value="yes" id="ask-yes"></button></form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (v) { return Math.round(v).toLocaleString("en-US"); };
+
+  /* ---------- data ---------- */
+  var NOW = 438;                       // minutes elapsed (7h 18m)
+  var END = 720;                       // program length (12h)
+  var KP = [[0,25],[180,600],[210,600],[420,1000],[510,1080],[570,1080],[690,600],[720,60]];
+  var SEG = ["Ramp to 600","Hold 600","Ramp to 1,000","Slow ramp to peak","Soak 1,080","Cool to 600","Natural cool"];
+  var CUR = 3;                         // index of the running segment
+
+  function plan(t) {
+    for (var i = 1; i < KP.length; i++) {
+      if (t <= KP[i][0]) {
+        var a = KP[i - 1], b = KP[i];
+        return a[1] + (b[1] - a[1]) * ((t - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return KP[KP.length - 1][1];
+  }
+  function reach(v) { for (var t = 0; t < END; t++) if (plan(t) >= v) return t; return 0; }
+
+  var real = [];
+  for (var t = 0; t <= NOW; t += 6) real.push({ t: t, v: plan(t) + 2.5 * Math.sin(t / 37) });
+  real[real.length - 1] = { t: NOW, v: 1014 };
+
+  /* ---------- curve ---------- */
+  var W = 1012, R = 50, TOP = 28, BASE = 254;
+  function X(t) { return t / END * (W - R); }
+  function Y(v) { return BASE - v / 1100 * (BASE - TOP); }
+  function line(c, x1, y1, x2, y2) { return '<line class="' + c + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
+  function text(x, y, s, a, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || "start") + '" class="' + (c || "") + '">' + s + '</text>'; }
+
+  var out = ['<defs><linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="0" y1="' + BASE + '" x2="0" y2="' + TOP + '"><stop offset="0" stop-color="#8a3510"/><stop offset=".55" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ffb57a"/></linearGradient>' +
+    '<linearGradient id="glow" gradientUnits="userSpaceOnUse" x1="0" y1="' + BASE + '" x2="0" y2="' + TOP + '"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".06"/><stop offset="1" stop-color="#ff7a2e" stop-opacity=".62"/></linearGradient></defs>'];
+
+  /* scale lines start at the curve, so the corner above it stays free for the reading */
+  [0, 200, 400, 600, 800, 1000].forEach(function (v) {
+    out.push(line("grid-line", X(v ? reach(v) : 0), Y(v), W - R, Y(v)));
+    out.push(text(W, Y(v) + 4, v ? fmt(v) : "0 °C", "end"));
+  });
+  out.push(line("target-line", X(NOW), Y(1080), W - R, Y(1080)));
+  out.push(text(W, Y(1080) - 8, "Peak 1,080 °C, 66 °C to go", "end", "hi"));
+
+  var pts = real.map(function (p) { return X(p.t).toFixed(1) + "," + Y(p.v).toFixed(1); }).join(" ");
+  out.push('<polygon fill="url(#glow)" points="0,' + BASE + ' ' + pts + ' ' + X(NOW) + ',' + BASE + '"/>');
+  out.push('<polyline class="plan-line" points="' + KP.map(function (p) { return X(p[0]) + "," + Y(p[1]); }).join(" ") + '"/>');
+  out.push('<polyline class="real-line" points="' + pts + '"/>');
+  out.push(line("now-line", X(NOW), Y(1014), X(NOW), BASE));
+  out.push('<circle class="pulse" cx="' + X(NOW) + '" cy="' + Y(1014) + '" r="7"/><circle cx="' + X(NOW) + '" cy="' + Y(1014) + '" r="7" fill="#ffd0a4" stroke="#0c0908" stroke-width="3"/>');
+  out.push(text(X(NOW) + 12, Y(1014) + 24, "Plan 1,016 °C now", "start", "lbl"));
+  out.push(text(X(228), Y(600) + 26, "Real", "start", "hi"));
+  out.push(text(X(656), Y(800), "Plan", "start", "lbl"));
+
+  /* program segments, on the same time scale */
+  for (var i = 0; i < SEG.length; i++) {
+    var x = X(KP[i][0]) + (i ? 1.5 : 0), w = X(KP[i + 1][0]) - x - 1.5;
+    out.push('<rect x="' + x + '" y="' + (BASE + 7) + '" width="' + w + '" height="6" rx="2" fill="' + (i < CUR ? "#7a4327" : i === CUR ? "#5b4032" : "#2e241d") + '"/>');
+    if (i === CUR) out.push('<rect x="' + x + '" y="' + (BASE + 7) + '" width="' + (X(NOW) - x) + '" height="6" rx="2" fill="#ff7a2e"/>');
+  }
+  for (var h = 0; h <= 12; h += 2) out.push(text(X(h * 60), BASE + 31, h + "h", h ? "middle" : "start"));
+  out.push(text(X(NOW), BASE + 31, "now 7h 18m", "middle", "hi"));
+
+  out.push('<line class="cross" id="cross" y1="' + TOP + '" y2="' + BASE + '"/>');
+  out.push('<rect x="0" y="' + TOP + '" width="' + (W - R) + '" height="' + (BASE - TOP + 16) + '" fill="transparent"/>');
+  var svg = $("curve");
+  svg.innerHTML = out.join("");
+
+  var hr = function (m) { return m / 60 + "h"; };
+  $("seglist").innerHTML = SEG.map(function (s, i) {
+    var st = i < CUR ? "Done" : i === CUR ? "Running now" : i === CUR + 1 ? "Next" : "Waiting";
+    return '<li class="' + (i < CUR ? "done" : i === CUR ? "now" : "") + '"><span>' + (i + 1) + "</span><span>" + s + "</span><span>" + hr(KP[i][0]) + " – " + hr(KP[i + 1][0]) + "</span><span>" + st + "</span></li>";
+  }).join("");
+
+  /* ---------- hover readout ---------- */
+  var tip = $("tip"), cross = $("cross");
+  svg.addEventListener("mousemove", function (e) {
+    var r = svg.getBoundingClientRect();
+    var tm = Math.max(0, Math.min(END, (e.clientX - r.left) / (W - R) * END));
+    var s = 0; while (s < SEG.length - 1 && tm >= KP[s + 1][0]) s++;
+    var html = "<b>" + Math.floor(tm / 60) + "h " + String(Math.floor(tm % 60)).padStart(2, "0") + "m</b> · " + (s + 1) + " " + SEG[s] + "<br>Plan " + fmt(plan(tm)) + " °C";
+    if (tm <= NOW) {
+      var near = real.reduce(function (b, q) { return Math.abs(q.t - tm) < Math.abs(b.t - tm) ? q : b; });
+      html += ' · <span class="e">Real ' + fmt(near.v) + " °C</span>";
+    }
+    cross.setAttribute("x1", X(tm)); cross.setAttribute("x2", X(tm));
+    cross.style.display = "block";
+    tip.innerHTML = html;
+    tip.hidden = false;
+    tip.style.left = Math.min(X(tm) + 14, W - tip.offsetWidth) + "px";
+  });
+  svg.addEventListener("mouseleave", function () { cross.style.display = "none"; tip.hidden = true; });
+
+  /* ---------- drift sparkline (TC2 − TC1) ---------- */
+  var drift = [0.1, 0.2, 0.2, 0.4, 0.7, 0.9, 1.3, 1.8, 2.4, 3.1, 3.9, 4.6, 5.3, 6.1];
+  $("drift").innerHTML = '<path d="M0 33H104" stroke="#3d3129"/><polyline points="' +
+    drift.map(function (v, i) { return (i * 8).toFixed(1) + "," + (33 - v * 5).toFixed(1); }).join(" ") +
+    '" fill="none" stroke="#f5b84a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+
+  /* ---------- energy bars (kWh per day, last 14 days) ---------- */
+  var kwh = [46, 58, 40, 62, 71, 49, 53, 66, 44, 58, 61, 38, 52, 64];
+  var max = Math.max.apply(null, kwh);
+  $("bars").innerHTML = kwh.map(function (v, i) {
+    return '<i style="height:' + Math.round(v / max * 100) + '%" title="' + (12 + i) + " Dec: " + v + ' kWh"></i>';
+  }).join("");
+
+  /* ---------- controls (UI only; they do not drive a real kiln) ---------- */
+  var toastTimer;
+  function toast(msg) {
+    $("toast").textContent = msg;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $("toast").classList.remove("show"); }, 2800);
+  }
+  var held = false;
+  $("btn-hold").addEventListener("click", function (e) {
+    held = !held;
+    e.currentTarget.textContent = held ? "Resume" : "Hold";
+    e.currentTarget.title = held ? "Resume the ramp to 1,080 °C" : "Keep the kiln at its current temperature";
+    e.currentTarget.setAttribute("aria-pressed", held);
+    $("state").textContent = held ? "Holding" : "Ramping";
+    $("state").className = held ? "held" : "";
+    toast(held ? "Gorse holding at 1,014 °C" : "Gorse resumed ramp to 1,080 °C");
+  });
+  var ask = $("ask"), onYes;
+  function confirmStep(title, body, yes, danger, then) {
+    $("ask-t").textContent = title;
+    $("ask-p").textContent = body;
+    $("ask-yes").textContent = yes;
+    $("ask-yes").className = "btn" + (danger ? " danger" : "");
+    onYes = then;
+    ask.returnValue = "no";
+    ask.showModal();
+  }
+  ask.addEventListener("close", function () { if (ask.returnValue === "yes") onYes(); });
+  $("btn-skip").addEventListener("click", function () {
+    confirmStep("Skip segment 4?", "Gorse jumps to segment 5, soak at 1,080 °C.", "Skip segment", false,
+      function () { toast("Skip requested · soak at 1,080 °C next"); });
+  });
+  $("btn-stop").addEventListener("click", function () {
+    confirmStep("Stop the Gorse firing?", "This ends the firing for good. It cannot be resumed.", "Stop firing", true,
+      function () { toast("Stop sent to Gorse · kiln will cool naturally"); });
+  });
+})();
+</script>
+</body>
+</html>

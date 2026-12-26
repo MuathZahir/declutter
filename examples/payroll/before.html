@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Paydrum · Run payroll · December 2026</title>
+<style>
+  :root {
+    --cream: #F6F1E4;
+    --cream-2: #EFE8D5;
+    --card: #FFFDF8;
+    --ink: #1B2520;
+    --ink-2: #4A544D;
+    --muted: #7A8077;
+    --line: #E3DBC7;
+    --line-2: #EDE6D4;
+    --green: #1E4D3B;
+    --green-2: #2D6A52;
+    --green-soft: #E2ECE4;
+    --green-tint: #F0F5F0;
+    --amber: #9A6412;
+    --amber-soft: #FBEFD4;
+    --red: #9E3A2B;
+    --red-soft: #F6E0DA;
+    --shadow: 0 1px 2px rgba(27,37,32,.05), 0 4px 16px rgba(27,37,32,.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1280px;
+    min-height: 100vh;
+    background: var(--cream);
+    color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 104px;
+  }
+  button { font: inherit; cursor: pointer; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Top bar */
+  .topbar {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--green); }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--green);
+    display: grid; place-items: center;
+  }
+  .nav { display: flex; gap: 4px; margin-left: 40px; }
+  .nav a {
+    color: var(--ink-2); text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 500;
+  }
+  .nav a.active { background: var(--green-soft); color: var(--green); }
+  .nav a:hover:not(.active) { background: var(--cream-2); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--cream-2); border: 1px solid var(--line);
+    display: grid; place-items: center; font-weight: 600; font-size: 12px; color: var(--ink-2);
+  }
+
+  /* Page */
+  .page { padding: 28px 40px 0; }
+  .crumbs { color: var(--muted); font-size: 13px; }
+  .titlebar { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; font-weight: 700; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--amber-soft); color: var(--amber); font-weight: 600; font-size: 12px;
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .title-meta { margin-left: auto; color: var(--ink-2); font-size: 13px; }
+
+  /* Stepper */
+  .steps {
+    list-style: none; margin: 22px 0 0; padding: 18px 22px; display: flex; gap: 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  }
+  .step { flex: 1; display: flex; align-items: center; gap: 12px; position: relative; }
+  .step + .step::before {
+    content: ""; position: absolute; left: -10px; right: calc(100% + 10px); top: 50%; height: 2px; margin-top: -1px;
+    background: var(--line);
+  }
+  .step.done + .step::before, .step.current + .step::before { background: var(--green-2); }
+  .dot {
+    width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font-weight: 600; font-size: 13px; border: 1.5px solid var(--line); color: var(--muted); background: var(--card);
+  }
+  .step.done .dot { background: var(--green); border-color: var(--green); color: #fff; }
+  .step.current .dot { border-color: var(--green); color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .step-label { font-weight: 600; color: var(--ink-2); line-height: 1.25; }
+  .step-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .step.current .step-label { color: var(--green); }
+  .step.upcoming .step-label { color: var(--muted); }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; margin-top: 24px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  }
+  .card-h { display: flex; align-items: center; gap: 10px; padding: 18px 22px 0; }
+  .card-h h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.005em; }
+  .card-h .hint { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .card-b { padding: 16px 22px 20px; }
+  .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+
+  /* Summary */
+  .summary { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line-2); }
+  .summary > div { padding: 18px 22px; }
+  .summary > div + div { border-left: 1px solid var(--line-2); }
+  .summary .val { font-size: 17px; font-weight: 650; margin-top: 4px; }
+  .summary .sub { color: var(--muted); font-size: 12.5px; }
+
+  .total { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 22px; }
+  .total-amount { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 8px; color: var(--green); }
+  .total-amount small { font-size: 20px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .total-note { color: var(--ink-2); font-size: 13px; margin-top: 10px; max-width: 380px; }
+  .bar {
+    display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 18px 0 16px; background: var(--cream-2);
+  }
+  .bar span { display: block; height: 100%; }
+  .bar .b-net { background: var(--green); }
+  .bar .b-tax { background: #7FA892; }
+  .bar .b-pen { background: #C9B78A; }
+  .breakdown { list-style: none; margin: 0; padding: 0; }
+  .breakdown li {
+    display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--line-2);
+  }
+  .breakdown li:last-child { border-bottom: 0; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .breakdown .label { color: var(--ink-2); }
+  .breakdown .label small { display: block; color: var(--muted); font-size: 12px; }
+  .breakdown .amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* Warnings */
+  .warnings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .warn {
+    border-radius: 14px; padding: 18px 20px; border: 1px solid; display: flex; flex-direction: column; gap: 8px;
+  }
+  .warn.red { background: #FCF3F0; border-color: #EDC9C0; }
+  .warn.amber { background: #FDF8EC; border-color: #EBD9AE; }
+  .warn-top { display: flex; align-items: center; gap: 10px; }
+  .warn-icon {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none;
+    font-weight: 700; font-size: 14px;
+  }
+  .red .warn-icon { background: var(--red-soft); color: var(--red); }
+  .amber .warn-icon { background: var(--amber-soft); color: var(--amber); }
+  .warn h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+  .warn p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .warn .links { display: flex; gap: 14px; margin-top: 4px; font-size: 13px; font-weight: 600; }
+  .warn .links button { background: none; border: 0; padding: 0; color: var(--green); }
+  .warn .links button.muted { color: var(--ink-2); font-weight: 500; }
+  .warn .links button:hover { text-decoration: underline; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--line-2); font-size: 13.5px; white-space: nowrap; }
+  th {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600;
+    background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  th:first-child, td:first-child { text-align: left; padding-left: 22px; }
+  th:last-child, td:last-child { padding-right: 22px; }
+  th.l, td.l { text-align: left; }
+  td.net { font-weight: 650; color: var(--ink); }
+  tbody tr:hover td { background: var(--green-tint); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tfoot td { font-weight: 650; background: var(--cream); border-top: 1px solid var(--line); border-bottom: 0; }
+  .who { display: flex; align-items: center; gap: 11px; }
+  .ini {
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    font-size: 11.5px; font-weight: 650; background: var(--green-soft); color: var(--green);
+  }
+  .who-name { font-weight: 600; color: var(--ink); }
+  .who-role { color: var(--muted); font-size: 12.5px; }
+  .sub-note { display: block; color: var(--muted); font-size: 12px; }
+  .sub-note.warn-t { color: var(--amber); }
+  .sub-note.red-t { color: var(--red); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: var(--green-soft); color: var(--green); }
+  .pill.review { background: var(--amber-soft); color: var(--amber); }
+  .pill.held { background: var(--red-soft); color: var(--red); }
+  .tbl-tools { margin-left: auto; display: flex; gap: 8px; }
+  .input, .search {
+    font: inherit; font-size: 13px; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    border-radius: 9px; padding: 6px 10px; outline: none;
+  }
+  .search { width: 190px; }
+  .search:focus, .input:focus, textarea:focus { border-color: var(--green-2); box-shadow: 0 0 0 3px var(--green-soft); }
+
+  /* Side cards */
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; margin: 0; font-size: 13.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; text-align: right; font-weight: 550; }
+  .bank-top { display: flex; align-items: center; gap: 12px; }
+  .bank-logo {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: #F6F1E4;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none;
+  }
+  .bank-name { font-weight: 650; }
+  .bank-sub { color: var(--muted); font-size: 12.5px; }
+  .divider { height: 1px; background: var(--line-2); margin: 14px 0; }
+
+  .changes { list-style: none; margin: 0; padding: 0; }
+  .changes li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px; }
+  .changes li:last-child { border-bottom: 0; }
+  .chg {
+    width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  }
+  .chg.up { background: var(--amber-soft); color: var(--amber); }
+  .chg.new { background: var(--green-soft); color: var(--green); }
+  .chg.neutral { background: var(--cream-2); color: var(--ink-2); }
+  .changes b { font-weight: 600; }
+  .changes span.muted { color: var(--muted); }
+
+  .notes { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .notes li { background: var(--cream); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
+  .notes .by { display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 2px; }
+  textarea {
+    width: 100%; resize: vertical; min-height: 64px; font: inherit; font-size: 13px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; outline: none;
+  }
+  .note-add { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  .deadline {
+    background: var(--green); color: #EAF2EC; border-color: var(--green); padding: 22px;
+  }
+  .deadline .eyebrow { color: #A9C7B3; }
+  .deadline .when { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin-top: 6px; color: #fff; }
+  .deadline .countdown { margin-top: 14px; display: flex; gap: 8px; }
+  .cd { flex: 1; background: rgba(255,255,255,.1); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .cd b { display: block; font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; }
+  .cd span { font-size: 11px; color: #A9C7B3; text-transform: uppercase; letter-spacing: .06em; }
+  .deadline p { margin: 14px 0 0; font-size: 12.5px; color: #C9DCCF; }
+
+  /* Action bar */
+  .actionbar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 80px; background: rgba(255,253,248,.96);
+    backdrop-filter: blur(8px); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(27,37,32,.05);
+    display: flex; align-items: center; gap: 12px; padding: 0 40px; width: 1280px;
+  }
+  .ab-sum { display: flex; flex-direction: column; }
+  .ab-sum b { font-size: 16px; }
+  .ab-sum span { color: var(--muted); font-size: 12.5px; }
+  .ab-buttons { margin-left: auto; display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px;
+  }
+  .btn:hover { background: var(--cream-2); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; padding: 0 22px; }
+  .btn.primary:hover { background: var(--green-2); }
+  .btn svg { flex: none; }
+
+  /* Help lines, key numbers, notices, actions */
+  .explain { margin: 0; padding: 12px 22px 0; color: var(--ink-2); font-size: 13px; }
+  .explain + .summary, .explain + .total, .explain + .warnings { margin-top: 12px; }
+  .card-b > .explain { padding: 0 0 12px; }
+  .card-h + .explain { padding-top: 6px; }
+  .step-sub .st { font-weight: 650; }
+  .step.done .st { color: var(--green); }
+  .step.current .st { color: var(--amber); }
+  .step.upcoming .st { color: var(--muted); }
+  .steps-explain { margin: 8px 4px 0; color: var(--muted); font-size: 12.5px; }
+
+  .kpis {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.5fr; margin-top: 22px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  }
+  .kpis > div { padding: 16px 20px; }
+  .kpis > div + div { border-left: 1px solid var(--line-2); }
+  .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-top: 4px; }
+  .kpi-val.green { color: var(--green); }
+  .kpi-val.amber { color: var(--amber); }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .notice {
+    display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; padding: 12px 16px;
+    border-radius: 12px; background: var(--amber-soft); border: 1px solid #EBD9AE; color: #5C3D0B; font-size: 13.5px;
+  }
+  .notice b { font-weight: 700; }
+  .notice .n-icon {
+    width: 22px; height: 22px; border-radius: 7px; background: #F5E2B5; color: var(--amber);
+    display: grid; place-items: center; font-weight: 700; flex: none;
+  }
+
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 22px 0; font-size: 12.5px; color: var(--ink-2); }
+  .legend .pill { font-size: 11.5px; }
+
+  .action-list { display: flex; flex-direction: column; gap: 10px; }
+  .action-item { display: grid; grid-template-columns: 1fr; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); }
+  .action-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .action-item .btn { width: 100%; justify-content: center; }
+  .action-item .btn.primary { justify-content: center; }
+  .action-item small { color: var(--muted); font-size: 12px; }
+  .warn-final { color: var(--red); font-weight: 600; font-size: 12.5px; }
+  .confirm-b p { margin: 0 0 12px; color: var(--ink-2); }
+  .confirm-b .confirm-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+  /* Dialog & toast */
+  dialog {
+    border: 0; border-radius: 16px; padding: 0; width: 640px; max-height: 80vh; color: var(--ink);
+    box-shadow: 0 24px 60px rgba(27,37,32,.25); background: var(--card);
+  }
+  dialog::backdrop { background: rgba(27,37,32,.35); }
+  .dlg-h { display: flex; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line-2); }
+  .dlg-h h2 { margin: 0; font-size: 17px; }
+  .dlg-h button { margin-left: auto; background: none; border: 0; font-size: 22px; color: var(--muted); line-height: 1; }
+  .dlg-b { padding: 16px 24px 24px; overflow: auto; max-height: calc(80vh - 72px); }
+  .slip-list { list-style: none; margin: 0; padding: 0; }
+  .slip-list li {
+    display: grid; grid-template-columns: 1fr auto auto auto; gap: 18px; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px;
+  }
+  .slip-list li:last-child { border-bottom: 0; }
+  .slip-list .h { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .slip-list .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .slip-list button { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; color: var(--green); font-weight: 600; font-size: 12.5px; }
+  .toast {
+    position: fixed; right: 40px; bottom: 100px; background: var(--ink); color: #F6F1E4; padding: 12px 16px;
+    border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2); font-size: 13.5px; opacity: 0;
+    transform: translateY(8px); transition: all .2s ease; pointer-events: none; max-width: 420px;
+  }
+  .toast.show { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 12V4h4.2a3 3 0 0 1 0 6H3" stroke="#F6F1E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12l3-3" stroke="#F6F1E4" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    Paydrum
+  </div>
+  <nav class="nav">
+    <a href="#">Home</a>
+    <a href="#" class="active">Payroll</a>
+    <a href="#">People</a>
+    <a href="#">Time off</a>
+    <a href="#">Reports</a>
+  </nav>
+  <div class="topbar-right">
+    <span>Fernwick Joinery Ltd</span>
+    <div class="avatar">DW</div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="crumbs">Payroll &nbsp;/&nbsp; Pay runs &nbsp;/&nbsp; December 2026</div>
+  <div class="titlebar">
+    <h1>Run payroll</h1>
+    <span class="badge">Draft · not approved</span>
+    <div class="title-meta">Run ID PR-2026-12 · Prepared by Dana Whitfield · Saved 22 Dec, 16:40</div>
+  </div>
+
+  <section class="kpis" aria-label="Key numbers">
+    <div>
+      <div class="kpi-label">Total to be paid</div>
+      <div class="kpi-val green num" id="kpi-total">$0.00</div>
+      <div class="kpi-sub">Everything this run sends out</div>
+    </div>
+    <div>
+      <div class="kpi-label">Employees</div>
+      <div class="kpi-val num" id="kpi-people">9</div>
+      <div class="kpi-sub" id="kpi-people-sub">—</div>
+    </div>
+    <div>
+      <div class="kpi-label">Open warnings</div>
+      <div class="kpi-val amber num" id="kpi-open">2</div>
+      <div class="kpi-sub">Must be cleared before approval</div>
+    </div>
+    <div>
+      <div class="kpi-label">Left in bank after run</div>
+      <div class="kpi-val num" id="kpi-left">$0.00</div>
+      <div class="kpi-sub">Crestmoor Bank, operating account</div>
+    </div>
+    <div>
+      <div class="kpi-label">Last month approved by</div>
+      <div class="kpi-val" style="font-size:16px;margin-top:8px">Marcus Doyle, Owner</div>
+      <div class="kpi-sub">November 2026 run · approved 28 Nov, 15:12</div>
+    </div>
+  </section>
+
+  <div class="notice" role="note">
+    <span class="n-icon">!</span>
+    <div><b>Approving this run is final and cannot be undone.</b> Check the amounts and clear the warnings first. You can save a draft and come back at any time before you approve.</div>
+  </div>
+
+  <p class="steps-explain">The five steps of a pay run, in order. Work on the step marked as current; the others unlock as you go.</p>
+  <ol class="steps">
+    <li class="step done">
+      <span class="dot">✓</span>
+      <div><div class="step-label">Import hours</div><div class="step-sub"><span class="st">Done</span> · Timesheets synced</div></div>
+    </li>
+    <li class="step done">
+      <span class="dot">✓</span>
+      <div><div class="step-label">Check employees</div><div class="step-sub"><span class="st">Done</span> · 9 of 9 reviewed</div></div>
+    </li>
+    <li class="step current">
+      <span class="dot">3</span>
+      <div><div class="step-label">Clear warnings</div><div class="step-sub"><span class="st">In progress</span> · <span id="step3-open">2</span> open</div></div>
+    </li>
+    <li class="step upcoming">
+      <span class="dot">4</span>
+      <div><div class="step-label">Approve</div><div class="step-sub"><span class="st">Waiting</span> · Owner sign-off</div></div>
+    </li>
+    <li class="step upcoming">
+      <span class="dot">5</span>
+      <div><div class="step-label">Pay &amp; file</div><div class="step-sub"><span class="st">Waiting</span> · Bank + tax filing</div></div>
+    </li>
+  </ol>
+
+  <div class="grid">
+    <!-- MAIN COLUMN -->
+    <div class="stack">
+
+      <section class="card">
+        <p class="explain">Who this run covers and when the money leaves the account.</p>
+        <div class="summary">
+          <div>
+            <div class="eyebrow">Pay period</div>
+            <div class="val">1 – 31 Dec 2026</div>
+            <div class="sub">Monthly · 31 days</div>
+          </div>
+          <div>
+            <div class="eyebrow">Pay date</div>
+            <div class="val">Thu 31 Dec 2026</div>
+            <div class="sub">Funds leave account at 09:00</div>
+          </div>
+          <div>
+            <div class="eyebrow">Employees</div>
+            <div class="val" id="sum-headcount">9 people</div>
+            <div class="sub">8 paid last month · 1 new starter</div>
+          </div>
+        </div>
+
+        <p class="explain" style="padding-top:18px">The amount to fund: what staff take home, plus tax, pension and employer costs. The bar shows how it splits.</p>
+        <div class="total">
+          <div>
+            <div class="eyebrow">Total to be paid</div>
+            <div class="total-amount num" id="total-amount">$0.00</div>
+            <p class="total-note">Net pay to staff, plus income tax, employee and employer social contributions, and pension. Includes employer costs of <span id="emp-costs">$0.00</span>.</p>
+          </div>
+          <div>
+            <div class="bar" id="bar">
+              <span class="b-net" style="width:68%"></span>
+              <span class="b-tax" style="width:24%"></span>
+              <span class="b-pen" style="width:8%"></span>
+            </div>
+            <ul class="breakdown">
+              <li>
+                <span class="sw" style="background:var(--green)"></span>
+                <span class="label">Net pay<small>Paid to 9 bank accounts</small></span>
+                <span class="amt num" id="b-net">$0.00</span>
+              </li>
+              <li>
+                <span class="sw" style="background:#7FA892"></span>
+                <span class="label">Taxes<small>Income tax and social contributions, remitted to tax office</small></span>
+                <span class="amt num" id="b-tax">$0.00</span>
+              </li>
+              <li>
+                <span class="sw" style="background:#C9B78A"></span>
+                <span class="label">Pension<small>Employee 5% + employer 3% to Meadowlark Pension Trust</small></span>
+                <span class="amt num" id="b-pen">$0.00</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <p class="explain" style="padding:0 2px 12px">Problems to fix or confirm before approval. Each one names the person involved and the action to take.</p>
+        <div class="warnings">
+          <div class="warn red">
+            <div class="warn-top">
+              <div class="warn-icon">!</div>
+              <h3>Missing bank account</h3>
+            </div>
+            <p id="warn-bank">Grace Ihejirika has no bank account on file. Her net pay will be held out of the bank file until details are added.</p>
+            <div class="links">
+              <button type="button" onclick="toast('Bank details request re-sent to Grace Ihejirika')">Resend form</button>
+              <button type="button" class="muted" onclick="toast('Net pay for Grace Ihejirika will be held this run')">Hold her pay</button>
+            </div>
+          </div>
+          <div class="warn amber">
+            <div class="warn-top">
+              <div class="warn-icon">!</div>
+              <h3>Unusual overtime</h3>
+            </div>
+            <p id="warn-ot">Omar Haddad logged 38 h overtime, above the 25 h review threshold. The team average is 7.2 h.</p>
+            <div class="links">
+              <button type="button" onclick="toast('Opened timesheet for Omar Haddad')">View timesheet</button>
+              <button type="button" class="muted" onclick="toast('Marked as confirmed by site manager')">Mark confirmed</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h">
+          <h2>Employees</h2>
+          <span class="hint">Sorted by name · amounts in USD</span>
+          <div class="tbl-tools" style="margin-left:14px">
+            <input class="search" type="search" placeholder="Search employees" oninput="filterRows(this.value)">
+          </div>
+        </div>
+        <p class="explain">One row per person: hours, pay, deductions and what is still needed. The Status column says whether they are ready, need a review, or are held.</p>
+        <div class="legend" aria-label="Status key">
+          <span class="pill ok" id="cnt-ok">Ready 0</span>
+          <span class="pill review" id="cnt-review">Review 0</span>
+          <span class="pill held" id="cnt-held">Held 0</span>
+          <span style="margin-left:6px">Ready = can be paid · Review = check before approving · Held = will not be paid this run</span>
+        </div>
+        <div class="card-b" style="padding:14px 0 0">
+          <table>
+            <thead>
+              <tr>
+                <th class="l">Employee</th>
+                <th>Hours</th>
+                <th>Gross</th>
+                <th>Deductions</th>
+                <th>Net</th>
+                <th class="l" style="padding-left:24px">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot>
+              <tr>
+                <td class="l">Total · 9 employees</td>
+                <td id="t-hours">0</td>
+                <td id="t-gross">$0.00</td>
+                <td id="t-ded">$0.00</td>
+                <td id="t-net">$0.00</td>
+                <td class="l" style="padding-left:24px"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- SIDE COLUMN -->
+    <aside class="stack">
+
+      <section class="card">
+        <div class="card-h"><h2>What you can do</h2></div>
+        <div class="card-b">
+          <div class="action-list">
+            <div class="action-item">
+              <button class="btn" type="button" onclick="saveDraft()">Save draft</button>
+              <small>Keeps your work so far. Nothing is sent or approved.</small>
+            </div>
+            <div class="action-item">
+              <button class="btn" type="button" onclick="exportCsv()">Export</button>
+              <small>Downloads a spreadsheet (CSV) of every employee's pay.</small>
+            </div>
+            <div class="action-item">
+              <button class="btn" type="button" onclick="previewSlips()">Preview payslips</button>
+              <small>Shows each person's payslip before you approve.</small>
+            </div>
+            <div class="action-item">
+              <button class="btn primary" type="button" onclick="approve()">Approve run</button>
+              <small>Final: sends the run to the bank. It cannot be undone.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Paying from</h2></div>
+        <div class="card-b">
+          <p class="explain" style="padding:0 0 12px">The bank account the pay and taxes are taken from.</p>
+          <div class="bank-top">
+            <div class="bank-logo">CB</div>
+            <div>
+              <div class="bank-name">Crestmoor Bank · Operating</div>
+              <div class="bank-sub">Current account ending 4821</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <dl class="kv">
+            <dt>Balance on 31 Dec</dt><dd class="num">$86,410.22</dd>
+            <dt>Run needs</dt><dd class="num" id="bank-need">$0.00</dd>
+            <dt>Left after run</dt><dd class="num" id="bank-left">$0.00</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Changes since November</h2></div>
+        <div class="card-b">
+          <p class="explain" style="padding:0 0 8px">What is different from last month's run, so you can check the surprises.</p>
+          <ul class="changes" id="changes"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Notes</h2><span class="hint">Visible to approvers</span></div>
+        <div class="card-b">
+          <p class="explain" style="padding:0 0 12px">Short messages for the person who approves, explaining anything unusual.</p>
+          <ul class="notes">
+            <li><span class="by">Dana Whitfield · 22 Dec</span>Omar's extra hours were for the Alder Court install. Site manager confirmation is pending.</li>
+            <li><span class="by">Dana Whitfield · 23 Dec</span>Bank form sent to Grace. She said she would reply after the holidays.</li>
+          </ul>
+          <textarea id="note-input" placeholder="Add a note for the approver…"></textarea>
+          <div class="note-add">
+            <button class="btn" type="button" onclick="addNote()" style="height:34px;padding:0 12px;font-size:13px">Add note</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card deadline">
+        <div class="eyebrow">Approval deadline</div>
+        <p class="explain" style="padding:0;color:#C9DCCF">The last moment to approve so payments go out on time.</p>
+        <div class="when">Tue 29 Dec 2026, 17:00</div>
+        <div class="countdown">
+          <div class="cd"><b>3</b><span>Days</span></div>
+          <div class="cd"><b>6</b><span>Hours</span></div>
+          <div class="cd"><b>12</b><span>Min</span></div>
+        </div>
+        <p>Approve by then so the bank file can be sent on 31 Dec and tax can be filed by 7 Jan.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="actionbar">
+  <div class="ab-sum">
+    <b class="num" id="ab-total">$0.00</b>
+    <span>Total to be paid · <span id="ab-open">2</span> warnings open · draft</span>
+    <span class="warn-final">Approving is final and cannot be undone.</span>
+  </div>
+  <div class="ab-buttons">
+    <button class="btn" type="button" onclick="saveDraft()">Save draft</button>
+    <button class="btn" type="button" onclick="exportCsv()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Export
+    </button>
+    <button class="btn" type="button" onclick="previewSlips()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Preview payslips
+    </button>
+    <button class="btn primary" type="button" onclick="approve()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Approve run
+    </button>
+  </div>
+</div>
+
+<dialog id="slips">
+  <div class="dlg-h"><h2>Payslip preview · December 2026</h2><button type="button" onclick="document.getElementById('slips').close()" aria-label="Close">×</button></div>
+  <div class="dlg-b">
+    <ul class="slip-list" id="slip-list"></ul>
+  </div>
+</dialog>
+
+<dialog id="confirm">
+  <div class="dlg-h"><h2>Approve December run?</h2><button type="button" onclick="document.getElementById('confirm').close()" aria-label="Close">×</button></div>
+  <div class="dlg-b confirm-b">
+    <p>You are about to approve run PR-2026-12 for <b id="confirm-total">$0.00</b>.</p>
+    <p><b>This cannot be undone.</b> Once approved, the run is locked and the bank file is prepared for 31 Dec.</p>
+    <p id="confirm-open" style="color:var(--amber)"></p>
+    <div class="confirm-row">
+      <button class="btn" type="button" onclick="document.getElementById('confirm').close()">Cancel</button>
+      <button class="btn primary" type="button" onclick="confirmApprove()">Yes, approve run</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
+  const fmt = x => money.format(x);
+
+  const RATES = { tax: 0.14, ni: 0.06, pen: 0.05, erNi: 0.07, erPen: 0.03 };
+  const LAST_MONTH_GROSS = 43141.00;
+  const LAST_MONTH_HEADCOUNT = 8;
+  const OT_THRESHOLD = 25;
+
+  const staff = [
+    { name: 'Lena Brandt',     role: 'Operations lead',           reg: 160, ot: 4,  rate: 38.00, bank: true },
+    { name: 'Tomás Vega',      role: 'Warehouse',                 reg: 160, ot: 12, rate: 24.50, bank: true },
+    { name: 'Priya Raman',     role: 'Bookkeeper',                reg: 152, ot: 0,  rate: 31.00, bank: true },
+    { name: 'Dev Halloran',    role: 'Field technician',          reg: 160, ot: 9,  rate: 27.25, bank: true },
+    { name: 'Sofia Marchetti', role: 'Designer',                  reg: 160, ot: 0,  rate: 33.00, bank: true },
+    { name: 'Omar Haddad',     role: 'Installer',                 reg: 160, ot: 38, rate: 26.00, bank: true, flagOt: true },
+    { name: 'Grace Ihejirika', role: 'Customer support',          reg: 160, ot: 2,  rate: 22.75, bank: false },
+    { name: 'Jonas Keller',    role: 'Delivery driver, part-time', reg: 120, ot: 0,  rate: 29.00, bank: true, newStarter: true },
+    { name: 'Ruth Adeyemi',    role: 'Site manager',              reg: 160, ot: 0,  rate: 41.00, bank: true }
+  ];
+
+  const calc = s => {
+    const gross = r2(s.reg * s.rate + s.ot * s.rate * 1.5);
+    const tax = r2(gross * RATES.tax);
+    const ni = r2(gross * RATES.ni);
+    const pen = r2(gross * RATES.pen);
+    const ded = r2(tax + ni + pen);
+    const net = r2(gross - ded);
+    const erNi = r2(gross * RATES.erNi);
+    const erPen = r2(gross * RATES.erPen);
+    return { ...s, hours: s.reg + s.ot, gross, tax, ni, pen, ded, net, erNi, erPen };
+  };
+
+  const rows = staff.map(calc).sort((a, b) => a.name.localeCompare(b.name));
+  const sum = (k) => r2(rows.reduce((t, r) => t + r[k], 0));
+
+  const totals = {
+    hours: rows.reduce((t, r) => t + r.hours, 0),
+    gross: sum('gross'),
+    ded: sum('ded'),
+    net: sum('net'),
+    tax: r2(sum('tax') + sum('ni') + sum('erNi')),
+    pen: r2(sum('pen') + sum('erPen')),
+    erCosts: r2(sum('erNi') + sum('erPen'))
+  };
+  totals.total = r2(totals.net + totals.tax + totals.pen);
+
+  const initials = n => n.split(' ').map(p => p[0]).slice(0, 2).join('');
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function statusOf(r) {
+    if (!r.bank) return ['held', 'Held · no bank', 'red-t'];
+    if (r.flagOt) return ['review', 'Review · overtime', 'warn-t'];
+    if (r.newStarter) return ['ok', 'Ready · new starter', ''];
+    return ['ok', 'Ready', ''];
+  }
+
+  function renderRows() {
+    document.getElementById('rows').innerHTML = rows.map(r => {
+      const [cls, label] = statusOf(r);
+      const sub = r.ot > 0 ? `<span class="sub-note ${r.flagOt ? 'warn-t' : ''}">incl. ${r.ot} h overtime</span>` : '';
+      return `<tr data-name="${esc(r.name.toLowerCase())}">
+        <td>
+          <div class="who">
+            <div class="ini">${initials(r.name)}</div>
+            <div>
+              <div class="who-name">${esc(r.name)}</div>
+              <div class="who-role">${esc(r.role)}</div>
+            </div>
+          </div>
+        </td>
+        <td class="num">${r.hours} h${sub}</td>
+        <td class="num">${fmt(r.gross)}</td>
+        <td class="num">${fmt(r.ded)}</td>
+        <td class="num net">${fmt(r.net)}</td>
+        <td class="l" style="padding-left:24px"><span class="pill ${cls}">${label}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterRows(q) {
+    q = q.trim().toLowerCase();
+    document.querySelectorAll('#rows tr').forEach(tr => {
+      tr.style.display = tr.dataset.name.includes(q) ? '' : 'none';
+    });
+  }
+
+  function renderTotals() {
+    const set = (id, v) => document.getElementById(id).textContent = v;
+    set('t-hours', totals.hours + ' h');
+    set('t-gross', fmt(totals.gross));
+    set('t-ded', fmt(totals.ded));
+    set('t-net', fmt(totals.net));
+    set('total-amount', fmt(totals.total));
+    set('emp-costs', fmt(totals.erCosts));
+    set('b-net', fmt(totals.net));
+    set('b-tax', fmt(totals.tax));
+    set('b-pen', fmt(totals.pen));
+    set('ab-total', fmt(totals.total));
+    set('bank-need', fmt(totals.total));
+    set('bank-left', fmt(r2(86410.22 - totals.total)));
+
+    const share = v => (v / totals.total * 100).toFixed(2) + '%';
+    const bars = document.querySelectorAll('#bar span');
+    bars[0].style.width = share(totals.net);
+    bars[1].style.width = share(totals.tax);
+    bars[2].style.width = share(totals.pen);
+
+    const grossDiff = r2(totals.gross - LAST_MONTH_GROSS);
+    const grossPct = (grossDiff / LAST_MONTH_GROSS * 100).toFixed(1);
+    const hasNew = rows.find(r => r.newStarter);
+    const otTotal = rows.reduce((t, r) => t + r.ot, 0);
+    const avgOt = (otTotal / rows.length).toFixed(1);
+    const flagged = rows.find(r => r.flagOt);
+    const missing = rows.find(r => !r.bank);
+
+    document.getElementById('sum-headcount').textContent = rows.length + ' people';
+    document.getElementById('warn-bank').textContent =
+      `${missing.name} has no bank account on file. Her net pay of ${fmt(missing.net)} will be held out of the bank file until details are added.`;
+    document.getElementById('warn-ot').textContent =
+      `${flagged.name} logged ${flagged.ot} h overtime, above the ${OT_THRESHOLD} h review threshold. The team average is ${avgOt} h.`;
+
+    document.getElementById('changes').innerHTML = [
+      `<li><span class="chg up">↑</span><div><b>Gross up ${fmt(grossDiff)}</b> (+${grossPct}%) on November's ${fmt(LAST_MONTH_GROSS)}</div></li>`,
+      `<li><span class="chg new">+</span><div><b>New starter:</b> ${hasNew.name}, part-time, ${hasNew.reg} h · <span class="muted">headcount ${LAST_MONTH_HEADCOUNT} → ${rows.length}</span></div></li>`,
+      `<li><span class="chg up">↑</span><div><b>Overtime ${otTotal} h</b> <span class="muted">(November: 40 h)</span></div></li>`,
+      `<li><span class="chg neutral">✎</span><div><b>Pay rate:</b> Priya Raman $29.50 → $31.00 /h <span class="muted">from 1 Dec</span></div></li>`,
+      `<li><span class="chg neutral">⇄</span><div><b>Bank details changed:</b> Sofia Marchetti <span class="muted">verified 18 Dec</span></div></li>`
+    ].join('');
+
+    // Key numbers, status counts and approval warnings, all from the same rows above
+    const openCount = rows.filter(r => !r.bank || r.flagOt).length;
+    const newCount = rows.filter(r => r.newStarter).length;
+    const counts = { ok: 0, review: 0, held: 0 };
+    rows.forEach(r => counts[statusOf(r)[0]]++);
+
+    set('kpi-total', fmt(totals.total));
+    set('kpi-left', fmt(r2(86410.22 - totals.total)));
+    set('kpi-open', openCount);
+    set('ab-open', openCount);
+    set('step3-open', openCount);
+    set('kpi-people', rows.length);
+    set('kpi-people-sub', `${LAST_MONTH_HEADCOUNT} paid last month · ${newCount} new starter`);
+    set('cnt-ok', `Ready ${counts.ok}`);
+    set('cnt-review', `Review ${counts.review}`);
+    set('cnt-held', `Held ${counts.held}`);
+    set('confirm-total', fmt(totals.total));
+    set('confirm-open', openCount
+      ? `${openCount} warning${openCount > 1 ? 's are' : ' is'} still open. You can approve anyway, but check them first.`
+      : 'No warnings are open.');
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function saveDraft() { toast('Draft saved · 22 Dec, 16:40 → just now'); }
+
+  function approve() {
+    document.getElementById('confirm').showModal();
+  }
+
+  function confirmApprove() {
+    const open = rows.filter(r => !r.bank || r.flagOt).length;
+    document.getElementById('confirm').close();
+    toast(`Run approved with ${open} open warnings. Recorded in the audit log.`);
+  }
+
+  function addNote() {
+    const input = document.getElementById('note-input');
+    const text = input.value.trim();
+    if (!text) { toast('Write a note first'); return; }
+    const ul = document.querySelector('.notes');
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="by">Dana Whitfield · just now</span>${esc(text)}`;
+    ul.appendChild(li);
+    input.value = '';
+    toast('Note added');
+  }
+
+  function exportCsv() {
+    const header = ['Employee', 'Role', 'Hours', 'Gross', 'Deductions', 'Net', 'Income tax', 'Employee NI', 'Employee pension', 'Employer NI', 'Employer pension'];
+    const lines = rows.map(r => [r.name, r.role, r.hours, r.gross, r.ded, r.net, r.tax, r.ni, r.pen, r.erNi, r.erPen]);
+    const csv = [header, ...lines].map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'paydrum-run-PR-2026-12.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Exported paydrum-run-PR-2026-12.csv');
+  }
+
+  function previewSlips() {
+    document.getElementById('slip-list').innerHTML =
+      `<li class="h"><span>Employee</span><span class="r">Gross</span><span class="r">Deductions</span><span class="r">Net</span></li>` +
+      rows.map(r => `<li>
+        <span>${esc(r.name)}<br><small style="color:var(--muted)">${r.hours} h</small></span>
+        <span class="r">${fmt(r.gross)}</span>
+        <span class="r">${fmt(r.ded)}</span>
+        <span class="r"><b>${fmt(r.net)}</b></span>
+      </li>`).join('');
+    document.getElementById('slips').showModal();
+  }
+
+  renderRows();
+  renderTotals();
+</script>
+</body>
+</html>
